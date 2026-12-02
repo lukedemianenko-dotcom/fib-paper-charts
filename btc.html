@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#111214">
+<title>BTC Thesis</title>
+<style>
+  :root {
+    --bg: #111214; --panel: #17181b; --panel2: #1c1d21; --line: #26282d; --ink: #e9e8e4; --ink2: #a3a29c; --muted: #6f6e69;
+    --up: #26a65b; --down: #e0473f; --entry: #3987e5; --gold: #d9a521;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--ink);
+    font: 15px/1.55 -apple-system, "Segoe UI", Inter, system-ui, sans-serif; }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 18px 20px 60px; }
+  .top { padding: 14px 16px 0; }
+  .switch { width: 520px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; background: var(--panel); border: 1px solid var(--line);
+    border-radius: 8px; padding: 3px; font-size: 14px; line-height: 1.4; }
+  .switch a { text-align: center; padding: 6px 8px; border-radius: 6px; color: var(--ink2); text-decoration: none;
+    font-size: 12.5px; font-weight: 600; white-space: nowrap; }
+  .switch a:hover { color: var(--ink); }
+  .switch a.on { color: var(--ink); background: color-mix(in srgb, var(--entry) 22%, var(--bg));
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--entry) 60%, transparent); }
+  h1 { font-size: 26px; margin: 0 0 4px; letter-spacing: -.01em; }
+  .sub { color: var(--ink2); font-size: 13px; margin: 0; }
+  h2 { font-size: 13px; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; margin: 40px 0 12px; font-weight: 600; }
+  .lead { color: var(--ink2); margin: 0 0 14px; max-width: 760px; }
+  .tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 22px; }
+  .tile { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+  .tile .k { color: var(--ink2); font-size: 12px; }
+  .tile .v { font-size: 24px; font-weight: 650; margin-top: 4px; font-variant-numeric: tabular-nums; }
+  .tile .d { font-size: 13px; margin-top: 2px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px; }
+  .panel svg { display: block; width: 100%; height: auto; }
+  .tablebox { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; min-width: 640px; font-variant-numeric: tabular-nums; }
+  th, td { text-align: left; padding: 12px 16px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  th { font-size: 12px; color: var(--ink2); font-weight: 600; background: var(--panel2); }
+  tr:last-child td { border-bottom: 0; }
+  tr.now td { background: color-mix(in srgb, var(--entry) 10%, var(--panel)); font-weight: 600; }
+  .hit { color: var(--up); } .miss { color: var(--muted); } .near { color: var(--gold); }
+  .note { color: var(--muted); font-size: 12px; margin-top: 10px; }
+  table.zone { min-width: 0; }
+  table.zone th, table.zone td { padding: 10px 10px; white-space: normal; }
+  table.zone td:first-child { white-space: nowrap; }
+  table.zone td.nowc, table.zone th.nowc { background: color-mix(in srgb, var(--entry) 10%, var(--panel)); font-weight: 600; }
+  table.zone td.bz, table.zone th.bz { background: color-mix(in srgb, var(--up) 14%, var(--panel)); color: var(--ink); font-weight: 650; border-left: 1px solid var(--line); }
+  @media (max-width: 760px) {
+    .wrap { padding: 16px 16px 48px; }
+    .switch { width: auto; }
+    .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .tile .v { font-size: 20px; }
+    th, td { padding: 10px 12px; }
+  }
+</style>
+</head>
+<body>
+<div class="top"><nav class="switch" aria-label="Strategy"><a href="./">Fib Pullback</a><a href="night.html">Buy the Night</a><a href="kalshi.html">Kalshi Longshots</a><a class="on" href="#" aria-current="page">BTC Thesis</a></nav></div>
+<div class="wrap">
+  <h1 style="margin-top:22px">BTC Thesis</h1>
+  <p class="sub">Where bitcoin sits in its four-year halving cycle. Indicator values are from the 4 Dec 2026 scan (about $48,200 intraday, Binance) against Coin Metrics history; day counts and the price chart update live.</p>
+
+  <div class="tiles">
+    <div class="tile"><div class="k">Days since the halving</div><div class="v" id="tHalv">-</div><div class="d">Past bottoms: days 777, 889, 912</div></div>
+    <div class="tile"><div class="k">Days since the cycle top</div><div class="v" id="tTop">-</div><div class="d">Past bears lasted 364 to 406 days</div></div>
+    <div class="tile"><div class="k">Below all-time high</div><div class="v" id="tAth">&minus;51%</div><div class="d">Past bottoms: &minus;77% to &minus;85%</div></div>
+    <div class="tile"><div class="k">Next halving</div><div class="v" id="tNext">-</div><div class="d">Block 1,050,000, est. 11 Apr 2028</div></div>
+  </div>
+
+  <h2>Bull and bear markets</h2>
+  <p class="lead" id="cycSub">Daily BTC price since 2013 on a log scale. Dashed gold lines are halvings. The current bear band and its low update every time this page loads.</p>
+  <div class="panel"><svg id="cycles" viewBox="0 0 1100 560" role="img" aria-label="BTC price with bull and bear market phases"></svg></div>
+  <p class="note" id="cycNote">Loading daily prices from Coin Metrics&hellip;</p>
+
+  <h2>The cycle clock</h2>
+  <p class="lead">One turn is one halving cycle. Past tops came 371 to 546 days after a halving and past bottoms 777 to 912 days after. The blue hand is today.</p>
+  <div class="panel"><svg id="clock" viewBox="0 0 760 380" role="img" aria-label="Halving cycle clock"></svg></div>
+
+  <h2>Where we are in the cycle</h2>
+  <p class="lead">Bull runs have lasted about 1,050 to 1,070 days and bears about 360 to 410. Dashed gold lines are halvings.</p>
+  <div class="panel"><svg id="timeline" viewBox="0 0 1000 250" role="img" aria-label="Bull and bear phases since 2013 with halvings"></svg></div>
+
+  <h2>Indicators at the bottoms</h2>
+  <p class="lead">Every past bottom was flagged by MVRV under 1, Mayer under 0.7 and Puell under 0.5. They mark a zone, not a day, and each bottom has been less extreme than the last.</p>
+  <div class="tablebox"><table class="zone">
+    <thead><tr><th>Indicator</th><th>Jan 2015</th><th>Dec 2018</th><th>Mar 2020 crash</th><th>Nov 2022</th><th class="nowc">3 Dec 2026 close</th><th class="nowc">Now (4 Dec, intraday)</th><th class="bz">Buy zone</th></tr></thead>
+    <tbody>
+      <tr><td>Price</td><td>$176</td><td>$3,185</td><td>$4,959</td><td>$15,758</td><td class="nowc">$52,985</td><td class="nowc">$48,330</td><td class="bz">&mdash;</td></tr>
+      <tr><td>MVRV</td><td>0.56</td><td>0.69</td><td>0.88</td><td>0.75</td><td class="nowc near">1.01</td><td class="nowc hit">0.92</td><td class="bz">&lt; 1.0</td></tr>
+      <tr><td>MVRV Z-score</td><td>&minus;0.60</td><td>&minus;0.49</td><td>&lt; 0</td><td>&minus;0.36</td><td class="nowc near">0.02</td><td class="nowc hit">&minus;0.13</td><td class="bz">&lt; 0</td></tr>
+      <tr><td>Mayer Multiple</td><td>0.40</td><td>0.51</td><td>0.57</td><td>0.67</td><td class="nowc hit">0.74</td><td class="nowc hit">0.68</td><td class="bz">&lt; 0.8</td></tr>
+      <tr><td>Puell Multiple (60-day low)</td><td>0.31</td><td>0.30</td><td>0.43</td><td>0.36</td><td class="nowc miss">0.67</td><td class="nowc near">0.67</td><td class="bz">&lt; 0.5</td></tr>
+      <tr><td>Price &divide; 200-week avg</td><td>0.91</td><td>1.00</td><td>&lt; 1.00</td><td>0.66</td><td class="nowc hit">0.77</td><td class="nowc hit">0.71</td><td class="bz">&lt; 1.0</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">Green: in the zone now. Gold: close. Grey: not yet. MVRV under 1 means price below the realized price, about $52,400 now. The 3 Dec close ($52,985) confirmed the Mayer Multiple under 0.8 and MVRV in the bottom 15% of its history. On 4 Dec price fell to about $48,300, below the realized price: MVRV is under 1 and the MVRV Z-score is negative for the first time this cycle, as at every past bottom. That reading is intraday until a daily close below about $52,400 confirms it. Only the Puell Multiple (0.67) is still outside its zone.</p>
+
+  <h2>Indicators at the tops</h2>
+  <p class="lead">Top signals marked 2013 and 2017 clearly, but missed the last two tops entirely: the extremes have faded each cycle.</p>
+  <div class="tablebox"><table>
+    <thead><tr><th>Top</th><th>Price</th><th>MVRV</th><th>Mayer Multiple</th><th>Puell</th><th>Weekly RSI</th><th>Top signals fired?</th></tr></thead>
+    <tbody>
+      <tr><td>Dec 2013</td><td>$1,135</td><td>4.72</td><td>5.71</td><td>8.22</td><td>96</td><td class="hit">All</td></tr>
+      <tr><td>Dec 2017</td><td>$19,641</td><td>4.43</td><td>3.78</td><td>6.35</td><td>87</td><td class="hit">All</td></tr>
+      <tr><td>Apr 2021 (first peak)</td><td>$63,446</td><td>3.43</td><td>1.97</td><td>2.70</td><td>72</td><td class="near">Most, a month early</td></tr>
+      <tr><td>Nov 2021 (final peak)</td><td>$67,542</td><td>2.85</td><td>1.48</td><td>1.47</td><td>67</td><td class="miss">None</td></tr>
+      <tr><td>Oct 2025</td><td>$124,824</td><td>2.29</td><td>1.18</td><td>1.07</td><td>64</td><td class="miss">None</td></tr>
+      <tr><td>Top zone</td><td></td><td>&gt; 3.5</td><td>&gt; 2.4</td><td>&gt; 4</td><td>&gt; 85</td><td></td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">Historical analysis from Coin Metrics daily closes; only three full cycles, so patterns can change. Not financial advice.</p>
+</div>
+<script>
+const DAY = 864e5, d = s => Date.parse(s + "T00:00:00Z");
+const HALVING = "2024-04-20", TOP = "2025-10-06", NEXT = "2028-04-11";
+const today = Date.now();
+const sinceHalv = Math.floor((today - d(HALVING)) / DAY), sinceTop = Math.floor((today - d(TOP)) / DAY);
+const toNext = Math.max(0, Math.ceil((d(NEXT) - today) / DAY));
+document.getElementById("tHalv").textContent = sinceHalv;
+document.getElementById("tTop").textContent = sinceTop;
+document.getElementById("tNext").textContent = toNext + " days";
+const NS = "http://www.w3.org/2000/svg";
+function el(parent, tag, attrs, text) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (text != null) e.textContent = text;
+  parent.appendChild(e); return e;
+}
+const C = { ink: "#e9e8e4", ink2: "#a3a29c", muted: "#6f6e69", line: "#26282d", ring: "#2a2c31", up: "#26a65b", down: "#e0473f", blue: "#3987e5", gold: "#d9a521" };
+
+// ---- cycle clock ----
+(function () {
+  const s = document.getElementById("clock"), cx = 200, cy = 200, R = 130, T = 1460;
+  const ang = v => v / T * 2 * Math.PI, px = (v, r) => cx + r * Math.sin(ang(v)), py = (v, r) => cy - r * Math.cos(ang(v));
+  const arc = (a, b, r) => `M ${px(a, r)} ${py(a, r)} A ${r} ${r} 0 ${(b - a) / T > 0.5 ? 1 : 0} 1 ${px(b, r)} ${py(b, r)}`;
+  el(s, "circle", { cx, cy, r: R, fill: "none", stroke: C.ring, "stroke-width": 18 });
+  el(s, "path", { d: arc(371, 546, R), fill: "none", stroke: C.down, "stroke-opacity": .5, "stroke-width": 18 });
+  el(s, "path", { d: arc(777, 912, R), fill: "none", stroke: C.up, "stroke-opacity": .5, "stroke-width": 18 });
+  [[365, "Year 1", "start", R + 22], [730, "Year 2", "middle", R + 32], [1095, "Year 3", "end", R + 22]].forEach(([v, t, a, r]) => {
+    el(s, "line", { x1: px(v, R - 11), y1: py(v, R - 11), x2: px(v, R + 11), y2: py(v, R + 11), stroke: C.muted });
+    el(s, "text", { x: px(v, r), y: py(v, r) + 4, "text-anchor": a, fill: C.ink2, "font-size": 12 }, t);
+  });
+  el(s, "text", { x: cx, y: cy - R - 22, "text-anchor": "middle", fill: C.ink, "font-size": 12.5 }, "Halving, 20 Apr 2024");
+  [371, 525, 546, 777, 889, 912].forEach(v => el(s, "circle", { cx: px(v, R), cy: py(v, R), r: 4, fill: C.ink2 }));
+  el(s, "text", { x: px(458, R + 34), y: py(458, R + 34) + 4, fill: C.ink2, "font-size": 12 }, "Past tops");
+  el(s, "text", { x: px(845, R + 34), y: py(845, R + 34) + 4, "text-anchor": "end", fill: C.ink2, "font-size": 12 }, "Past bottoms");
+  const now = Math.min(sinceHalv, T - 1);
+  el(s, "path", { d: arc(0, now, R - 26), fill: "none", stroke: C.blue, "stroke-width": 3, "stroke-linecap": "round" });
+  el(s, "circle", { cx: px(534, R - 26), cy: py(534, R - 26), r: 5, fill: "none", stroke: C.blue, "stroke-width": 2 });
+  el(s, "line", { x1: px(now, 16), y1: py(now, 16), x2: px(now, R + 9), y2: py(now, R + 9), stroke: C.blue, "stroke-width": 2.5, "stroke-linecap": "round" });
+  el(s, "circle", { cx: px(now, R + 9), cy: py(now, R + 9), r: 6, fill: C.blue });
+  el(s, "text", { x: cx, y: cy - 36, "text-anchor": "middle", fill: C.ink2, "font-size": 12 }, "days since the halving");
+  el(s, "text", { x: cx, y: cy - 4, "text-anchor": "middle", fill: C.ink, "font-size": 32, "font-weight": 650 }, now);
+  const key = [[C.down, "Past tops: days 371, 525, 546"], [C.up, "Past bottoms: days 777, 889, 912"]];
+  key.forEach(([c, t], i) => { el(s, "rect", { x: 420, y: 120 + i * 28, width: 14, height: 10, rx: 2, fill: c, "fill-opacity": .6 }); el(s, "text", { x: 444, y: 130 + i * 28, fill: C.ink, "font-size": 13 }, t); });
+  el(s, "line", { x1: 420, x2: 434, y1: 181, y2: 181, stroke: C.blue, "stroke-width": 3 });
+  el(s, "text", { x: 444, y: 186, fill: C.ink, "font-size": 13, "font-weight": 650 }, "This cycle");
+  ["Halving: 20 Apr 2024", "Top: day 534 (6 Oct 2025)", "Today: day " + sinceHalv, "Next halving: est. 11 Apr 2028"].forEach((t, i) =>
+    el(s, "text", { x: 444, y: 208 + i * 20, fill: C.ink2, "font-size": 12.5 }, t));
+})();
+
+// ---- live price chart with bull/bear phases ----
+(async function () {
+  const s = document.getElementById("cycles"), note = document.getElementById("cycNote");
+  let rows = [];
+  try {
+    let url = "https://community-api.coinmetrics.io/v4/timeseries/asset-metrics?assets=btc&metrics=PriceUSD&frequency=1d&start_time=2012-11-01&page_size=10000";
+    while (url) {
+      const j = await (await fetch(url)).json();
+      (j.data || []).forEach(r => r.PriceUSD && rows.push([Date.parse(r.time.slice(0, 10) + "T00:00:00Z"), +r.PriceUSD]));
+      url = j.next_page_url || null;
+    }
+  } catch (e) { note.textContent = "Could not load prices right now; try reloading the page."; return; }
+  if (!rows.length) { note.textContent = "No price data came back; try reloading the page."; return; }
+  const at = t => rows.reduce((b, r) => Math.abs(r[0] - t) < Math.abs(b[0] - t) ? r : b);
+  const last = rows.at(-1);
+  // Fixed past turning points (daily closes); the current bear runs from the Oct 2025 top to the latest close.
+  const turns = [["2013-12-04", "top"], ["2015-01-14", "bot"], ["2017-12-16", "top"], ["2018-12-15", "bot"], ["2021-11-08", "top"], ["2022-11-09", "bot"], ["2025-10-06", "top"]]
+    .map(([dt, k]) => ({ t: d(dt), k, p: at(d(dt))[1] }));
+  const lastTop = turns.at(-1), since = rows.filter(r => r[0] >= lastTop.t);
+  const newHigh = since.some(r => r[1] > lastTop.p);
+  const curLow = since.reduce((b, r) => r[1] < b[1] ? r : b);
+  if (!newHigh) turns.push({ t: curLow[0], k: "low", p: curLow[1] });
+  const x0 = 40, x1 = 1020, y0 = 70, yb = 520, t0 = d("2013-01-01"), t1 = last[0] + 60 * DAY, lo = Math.log10(60), hi = Math.log10(250000);
+  const X = t => x0 + (t - t0) / (t1 - t0) * (x1 - x0), Y = p => yb - (Math.log10(p) - lo) / (hi - lo) * (yb - y0);
+  const days = (a, b) => Math.round((b - a) / DAY), fmt = p => p >= 1000 ? "$" + (p / 1000).toFixed(p >= 10000 ? 0 : 1) + "k" : "$" + Math.round(p);
+  // phase bands
+  const bulls = [], bears = [];
+  for (let i = 0; i < turns.length - 1; i++) {
+    const a = turns[i], b = turns[i + 1], bear = a.k === "top", live = i === turns.length - 2 && !newHigh;
+    const end = live ? last[0] : b.t, n = days(a.t, end);
+    (bear ? (live ? [] : bears) : bulls).push(n);
+    el(s, "rect", { x: X(a.t), y: 40, width: X(end) - X(a.t), height: yb - 40, fill: bear ? (live ? "#5a2e2e" : C.down) : C.up, "fill-opacity": bear ? (live ? .45 : .12) : .1 });
+    el(s, "text", { x: (X(a.t) + X(end)) / 2, y: 56, "text-anchor": "middle", fill: bear ? C.down : C.up, "font-size": 11, "font-weight": 700, "letter-spacing": 1 }, bear ? "BEAR" : "BULL");
+    el(s, "text", { x: (X(a.t) + X(end)) / 2, y: 72, "text-anchor": "middle", fill: C.ink, "font-size": 13, "font-weight": 650 }, n + (live ? "+ d" : " d"));
+  }
+  [100, 1000, 10000, 100000].forEach(v => { el(s, "line", { x1: x0, x2: x1, y1: Y(v), y2: Y(v), stroke: C.line });
+    el(s, "text", { x: x1 + 8, y: Y(v) + 4, fill: C.muted, "font-size": 11 }, fmt(v)); });
+  for (let y = 2013; y <= new Date(last[0]).getUTCFullYear(); y++) el(s, "text", { x: X(d(y + "-01-01")), y: yb + 20, "text-anchor": "middle", fill: C.muted, "font-size": 11 }, y);
+  const pts = rows.filter(r => r[0] >= t0 && r[1] >= 60).map(r => X(r[0]).toFixed(1) + "," + Y(r[1]).toFixed(1));
+  el(s, "polyline", { points: pts.join(" "), fill: "none", stroke: C.ink, "stroke-width": 1.2, "stroke-opacity": .9 });
+  [["2012-11-28", "Nov 2012"], ["2016-07-09", "Jul 2016"], ["2020-05-11", "May 2020"], ["2024-04-20", "Apr 2024"], ["2028-04-11", "~Apr 2028"]].forEach(([h, lbl]) => {
+    const x = X(d(h)); if (x < x0 - 1 || x > x1) return;
+    el(s, "line", { x1: x, x2: x, y1: 82, y2: yb, stroke: C.gold, "stroke-width": 1.5, "stroke-dasharray": "5 4" });
+    el(s, "text", { x: x + 4, y: yb - 6, fill: C.gold, "font-size": 11, "font-weight": 600 }, "Halving " + lbl);
+  });
+  turns.forEach(tp => { const top = tp.k === "top", c = top ? C.up : C.down;
+    el(s, "circle", { cx: X(tp.t), cy: Y(tp.p), r: 4.5, fill: c, stroke: "#111214", "stroke-width": 1.5 });
+    el(s, "text", { x: X(tp.t), y: Y(tp.p) + (top ? -10 : 20), "text-anchor": "middle", fill: c, "font-size": 12, "font-weight": 650 }, fmt(tp.p)); });
+  const avg = a => Math.round(a.reduce((x, y) => x + y, 0) / a.length);
+  el(s, "rect", { x: 56, y: 92, width: 250, height: 62, rx: 8, fill: "#111214", stroke: C.line });
+  el(s, "text", { x: 72, y: 118, fill: C.ink2, "font-size": 11.5, "font-weight": 600 }, "AVERAGE BULL RUN");
+  el(s, "text", { x: 292, y: 119, "text-anchor": "end", fill: C.up, "font-size": 17, "font-weight": 700 }, avg(bulls).toLocaleString("en-US") + " d");
+  el(s, "text", { x: 72, y: 142, fill: C.ink2, "font-size": 11.5, "font-weight": 600 }, "AVERAGE BEAR MARKET");
+  el(s, "text", { x: 292, y: 143, "text-anchor": "end", fill: C.down, "font-size": 17, "font-weight": 700 }, avg(bears) + " d");
+  const ath = Math.max(...rows.map(r => r[1]));
+  document.getElementById("tAth").textContent = "−" + Math.round((1 - last[1] / ath) * 100) + "%";
+  note.textContent = `Coin Metrics daily closes to ${new Date(last[0]).toISOString().slice(0, 10)} (latest ${fmt(last[1])}). Tops and lows use daily closes, so durations differ by a few days from intraday charts.` +
+    (newHigh ? " Price has made a new high since Oct 2025, so the bear band is no longer drawn." : ` Current bear low so far: ${fmt(curLow[1])} on ${new Date(curLow[0]).toISOString().slice(0, 10)}.`);
+})();
+
+// ---- bull/bear timeline ----
+(function () {
+  const s = document.getElementById("timeline"), x0 = 20, x1 = 980, t0 = d("2013-01-01"), t1 = d("2028-12-31");
+  const X = v => x0 + (d(v) - t0) / (t1 - t0) * (x1 - x0), nowX = x0 + (today - t0) / (t1 - t0) * (x1 - x0);
+  const todayIso = new Date(today).toISOString().slice(0, 10);
+  const phases = [
+    ["2013-11-30", "2015-01-14", "bear", "410 d", "$1.2k → $152"], ["2015-01-14", "2017-12-17", "bull", "1068 d", "→ $20k"],
+    ["2017-12-17", "2018-12-15", "bear", "363 d", "→ $3.1k"], ["2018-12-15", "2021-11-10", "bull", "1061 d", "→ $69k"],
+    ["2021-11-10", "2022-11-21", "bear", "376 d", "→ $15k"], ["2022-11-21", "2025-10-06", "bull", "1050 d", "→ $126k"],
+    ["2025-10-06", todayIso, "now", sinceTop + "+ d", "→ ?"]];
+  phases.forEach(([a, b, k, dur, px]) => {
+    const c = k === "bull" ? C.up : C.down, xa = X(a), xb = k === "now" ? nowX : X(b);
+    el(s, "rect", { x: xa, y: 60, width: xb - xa, height: 90, fill: c, "fill-opacity": k === "now" ? .28 : .16, stroke: k === "now" ? C.down : "none", "stroke-dasharray": "4 3" });
+    const label = k === "bull" ? "BULL" : "BEAR";
+    el(s, "text", { x: (xa + xb) / 2, y: 92, "text-anchor": "middle", fill: c, "font-size": 11, "font-weight": 700, "letter-spacing": 1 }, label);
+    el(s, "text", { x: (xa + xb) / 2, y: 112, "text-anchor": "middle", fill: C.ink, "font-size": 13, "font-weight": 650 }, dur);
+    el(s, "text", { x: (xa + xb) / 2, y: 132, "text-anchor": "middle", fill: C.ink2, "font-size": 11 }, px);
+  });
+  [["2012-11-28", "Nov 2012"], ["2016-07-09", "Jul 2016"], ["2020-05-11", "May 2020"], ["2024-04-20", "Apr 2024"], ["2028-04-11", "~Apr 2028"]].forEach(([h, t]) => {
+    const x = Math.max(x0, X(h));
+    el(s, "line", { x1: x, x2: x, y1: 40, y2: 170, stroke: C.gold, "stroke-width": 2, "stroke-dasharray": "5 4" });
+    el(s, "text", { x, y: 32, "text-anchor": x < 80 ? "start" : x > 920 ? "end" : "middle", fill: C.gold, "font-size": 11.5, "font-weight": 600 }, "Halving " + t);
+  });
+  el(s, "line", { x1: nowX, x2: nowX, y1: 50, y2: 190, stroke: C.blue, "stroke-width": 2.5 });
+  el(s, "text", { x: nowX, y: 206, "text-anchor": "middle", fill: C.blue, "font-size": 12.5, "font-weight": 700 }, "We are here");
+  for (let y = 2013; y <= 2028; y++) el(s, "text", { x: X(y + "-01-01"), y: 236, "text-anchor": "middle", fill: C.muted, "font-size": 11 }, y);
+})();
+</script>
+</body>
+</html>

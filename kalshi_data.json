@@ -1,0 +1,139 @@
+{
+ "updated": "Sun Dec 6, 3:06 AM ET",
+ "live": {
+  "since": "Nov 13, 2026",
+  "orders": 1735,
+  "filled": 114,
+  "fill_rate": 0.0678167757287329,
+  "bought": 114,
+  "open": 106,
+  "won": 8,
+  "lost": 0,
+  "settled": 8,
+  "win_rate": 1.0,
+  "avg_cost": 0.9195,
+  "avg_cost_all": 0.9410087719298246,
+  "pnl_per": 0.08050000000000003,
+  "roi": 0.08754758020663407,
+  "events": 8,
+  "p": 8.487264959280482e-06,
+  "open_busiest_month": "January 2027",
+  "open_busiest_count": 102
+ },
+ "backtest": [
+  {
+   "name": "Where the rule was found",
+   "covers": "Events before Mar 7, 2026",
+   "n": 568,
+   "win_rate": 0.971830985915493,
+   "avg_cost": 0.9164542253521127,
+   "pnl_per": 0.0553767605633803,
+   "roi": 0.0604250152724255,
+   "p": 0.0
+  },
+  {
+   "name": "Later events, same categories",
+   "covers": "Mar 7, 2026 onward",
+   "n": 83,
+   "win_rate": 0.963855421686747,
+   "avg_cost": 0.9222512048192771,
+   "pnl_per": 0.041604216867469894,
+   "roi": 0.04511158852389094,
+   "p": 0.0325
+  },
+  {
+   "name": "Categories never examined",
+   "covers": "Entertainment, Elections, Economics",
+   "n": 353,
+   "win_rate": 0.9518413597733711,
+   "avg_cost": 0.9160829320113314,
+   "pnl_per": 0.03575842776203967,
+   "roi": 0.039034050862108365,
+   "p": 0.002
+  },
+  {
+   "name": "Everything since March 2026",
+   "covers": "All categories",
+   "n": 154,
+   "win_rate": 0.922077922077922,
+   "avg_cost": 0.9215558441558441,
+   "pnl_per": 0.0005220779220779309,
+   "roi": 0.0005665179439626475,
+   "p": 0.4796
+  }
+ ],
+ "settled_bets": [
+  {
+   "date": "Dec 4, 2026",
+   "question": "Will Trump's approval rating increase this week? (11/27-12/4) | Above 36.3%",
+   "side": "NO",
+   "cost": 0.85,
+   "result": "NO",
+   "pnl": 0.15000000000000002,
+   "category": "Politics"
+  },
+  {
+   "date": "Dec 2, 2026",
+   "question": "Will BRICS invite a new member to join them before 2027?",
+   "side": "NO",
+   "cost": 0.966,
+   "result": "NO",
+   "pnl": 0.03400000000000003,
+   "category": "Politics"
+  },
+  {
+   "date": "Dec 1, 2026",
+   "question": "Will Trump release more Epstein files in Nov 2026? | Before Dec 1, 2026",
+   "side": "NO",
+   "cost": 0.97,
+   "result": "NO",
+   "pnl": 0.030000000000000027,
+   "category": "Politics"
+  },
+  {
+   "date": "Dec 1, 2026",
+   "question": "Will Trump order more tariffs in Nov 2026? | Yes",
+   "side": "NO",
+   "cost": 0.85,
+   "result": "NO",
+   "pnl": 0.15000000000000002,
+   "category": "Politics"
+  },
+  {
+   "date": "Nov 27, 2026",
+   "question": "Will Trump's approval rating increase this week? (11/20-11/27) | Above 37.0%",
+   "side": "NO",
+   "cost": 0.87,
+   "result": "NO",
+   "pnl": 0.13,
+   "category": "Politics"
+  },
+  {
+   "date": "Nov 24, 2026",
+   "question": "Will courts let the 75-country visa suspension resume? | Yes",
+   "side": "NO",
+   "cost": 0.95,
+   "result": "NO",
+   "pnl": 0.050000000000000044,
+   "category": "Politics"
+  },
+  {
+   "date": "Nov 18, 2026",
+   "question": "Will League City vote to keep its Flock cameras? | Yes",
+   "side": "NO",
+   "cost": 0.95,
+   "result": "NO",
+   "pnl": 0.050000000000000044,
+   "category": "Politics"
+  },
+  {
+   "date": "Nov 15, 2026",
+   "question": "Will Donald Trump attend UFC 334? | Yes",
+   "side": "NO",
+   "cost": 0.95,
+   "result": "NO",
+   "pnl": 0.050000000000000044,
+   "category": "Politics"
+  }
+ ]
+}

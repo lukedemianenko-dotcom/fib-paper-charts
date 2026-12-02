@@ -1,0 +1,680 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#111214">
+<title>Fib Paper Trader · Charts</title>
+<script src="https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
+<script src="charts_data.js"></script>
+<style>
+  :root {
+    --bg: #111214; --panel: #17181b; --line: #26282d; --ink: #e9e8e4; --ink2: #a3a29c; --muted: #6f6e69;
+    --up: #26a65b; --down: #e0473f; --entry: #3987e5; --gold: #d9a521; --fib: #7d7c76;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink);
+    font: 14px/1.4 -apple-system, "Segoe UI", Inter, system-ui, sans-serif; }
+  .app { display: grid; grid-template-columns: 280px minmax(0, 1fr) 400px; flex: 1; min-height: 0; }
+  .trades { border-left: 1px solid var(--line); display: flex; flex-direction: column; min-height: 0; overflow: auto; }
+  .trades h3 { font-size: 14px; margin: 0; padding: 14px 14px 4px; }
+  .trades .hint { color: var(--muted); font-size: 12px; padding: 0 14px 10px; }
+  .trades table { width: 100%; border-collapse: collapse; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+  .trades th { text-align: left; color: var(--muted); font-weight: 500; font-size: 11px; text-transform: uppercase; padding: 6px 4px; border-bottom: 1px solid var(--line); }
+  .trades td { padding: 4px; border-bottom: 1px solid var(--line); }
+  .trades td:first-child, .trades th:first-child { padding-left: 12px; }
+  .trades input { width: 100%; min-width: 0; background: var(--panel); border: 1px solid var(--line); color: var(--ink); border-radius: 5px; padding: 4px 5px; font: inherit; }
+  .trades .res { font-weight: 600; white-space: nowrap; }
+  .trades .res.win { color: var(--up); } .trades .res.loss { color: var(--down); } .trades .res.open { color: var(--ink2); font-weight: 400; }
+  .trades .x { background: none; border: 0; color: var(--muted); cursor: pointer; font-size: 14px; }
+  .trades .add { margin: 10px 12px; background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: 6px; padding: 7px; font: inherit; cursor: pointer; }
+  .trades .add:hover { border-color: var(--entry); }
+  aside { border-right: 1px solid var(--line); display: flex; flex-direction: column; min-height: 0; }
+  .brand { padding: 14px 16px 10px; border-bottom: 1px solid var(--line); }
+  .brand h1 { font-size: 15px; margin: 0 0 2px; }
+  body { display: flex; flex-direction: column; }
+  .topnav { display: flex; gap: 4px; padding: 0 16px; border-bottom: 1px solid var(--line); flex: none; }
+  .topnav a { padding: 11px 12px 9px; color: var(--ink2); text-decoration: none; font-size: 13.5px; font-weight: 600;
+    border-bottom: 2px solid transparent; white-space: nowrap; }
+  .topnav a:hover { color: var(--ink); }
+  .topnav a.on { color: var(--ink); border-bottom-color: var(--entry); }
+  .plan { display: none !important; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 8px 18px; border-bottom: 1px solid var(--line);
+    font-size: 12px; color: var(--ink2); }
+  .plan .plabel { color: var(--ink); font-weight: 600; font-size: 12.5px; }
+  .plan label { display: flex; align-items: center; gap: 5px; }
+  .plan input { width: 92px; background: var(--panel); border: 1px solid var(--line); color: var(--ink); border-radius: 6px;
+    padding: 5px 7px; font: inherit; font-size: 13px; font-variant-numeric: tabular-nums; }
+  .plan input#pRR { width: 70px; }
+  .plan input#pEntry:focus, .plan input#pEntry.set { border-color: var(--entry); }
+  .plan input#pSL:focus, .plan input#pSL.set { border-color: var(--down); }
+  .plan input#pTP:focus, .plan input#pTP.set { border-color: var(--up); }
+  .plan button { background: var(--panel); color: var(--ink2); border: 1px solid var(--line); border-radius: 6px;
+    padding: 4px 8px; font: inherit; font-size: 12px; cursor: pointer; }
+  .plan button:hover, .plan button.on { color: var(--ink); border-color: var(--entry); }
+  .plan .chips { display: flex; gap: 4px; flex-wrap: wrap; }
+  .plan .pout { flex-basis: 100%; color: var(--ink2); font-variant-numeric: tabular-nums; }
+  .plan .pout b { color: var(--ink); font-weight: 600; }
+  .brand .meta { color: var(--muted); font-size: 12px; }
+  .search { padding: 10px 12px; border-bottom: 1px solid var(--line); }
+  .search input { width: 100%; background: var(--panel); border: 1px solid var(--line); color: var(--ink);
+    border-radius: 6px; padding: 7px 9px; font: inherit; }
+  .list { overflow-y: auto; flex: 1; }
+  .group { padding: 12px 16px 4px; color: var(--muted); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; }
+  .item { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; padding: 8px 16px; cursor: pointer;
+    border-left: 3px solid transparent; }
+  .item:hover { background: var(--panel); }
+  .item.sel { background: var(--panel); border-left-color: var(--entry); }
+  .item .sym { font-weight: 600; }
+  .item .sub { color: var(--ink2); font-size: 12px; grid-column: 1 / -1; }
+  .badge { font-size: 11px; padding: 1px 6px; border-radius: 4px; border: 1px solid var(--line); color: var(--ink2); align-self: center; }
+  .badge.long { color: var(--up); border-color: color-mix(in srgb, var(--up) 40%, transparent); }
+  .badge.short { color: var(--down); border-color: color-mix(in srgb, var(--down) 40%, transparent); }
+  main { display: grid; grid-template-rows: auto auto 1fr auto; min-width: 0; min-height: 0; }
+  header { display: flex; align-items: center; gap: 14px; padding: 12px 18px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+  header h2 { margin: 0; font-size: 20px; }
+  header .state { color: var(--ink2); font-size: 13px; }
+  .tf { margin-left: auto; display: flex; gap: 4px; }
+  .tf button { background: var(--panel); color: var(--ink2); border: 1px solid var(--line); border-radius: 6px;
+    padding: 5px 10px; font: inherit; font-size: 12px; cursor: pointer; }
+  .tf button.on { color: var(--ink); border-color: var(--entry); }
+  .tf button:disabled { opacity: .35; cursor: not-allowed; }
+  .live { font-size: 12px; color: var(--muted); }
+  .live.on::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%;
+    background: var(--up); margin-right: 6px; vertical-align: 1px; }
+  .legend { font-size: 12px; color: var(--ink2); padding: 6px 18px; border-bottom: 1px solid var(--line); }
+  .legend span { margin-right: 12px; white-space: nowrap; }
+  .legend i { display: inline-block; width: 14px; height: 0; border-top: 2px solid; margin-right: 5px; vertical-align: 3px; }
+  #chart { min-height: 0; position: relative; }
+  .info { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 1px; background: var(--line);
+    border-top: 1px solid var(--line); }
+  .cell { background: var(--bg); padding: 10px 14px; }
+  .cell .k { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .05em; }
+  .cell .v { font-variant-numeric: tabular-nums; font-size: 15px; margin-top: 2px; }
+  .cell .v small { color: var(--ink2); font-size: 12px; }
+  .v.up { color: var(--up); } .v.down { color: var(--down); } .v.entry { color: var(--entry); } .v.gold { color: var(--gold); }
+  .empty { display: grid; place-items: center; height: 100%; color: var(--muted); padding: 40px; text-align: center; }
+  @media (max-width: 760px) {
+    html, body { height: auto; }
+    .topnav { padding: 0 8px; overflow-x: auto; }
+    .topnav a { padding: 11px 8px 9px; }
+    .app { grid-template-columns: minmax(0, 1fr); grid-template-rows: 30vh auto auto; height: auto; }
+    .trades { border-left: 0; border-top: 1px solid var(--line); }
+    .trades input { font-size: 16px; }
+    aside { border-right: 0; border-bottom: 1px solid var(--line); }
+    main { grid-template-rows: auto auto 58vh auto; }
+    .plan { padding: 8px 12px; }
+    .plan input { width: 84px; font-size: 16px; }
+    .plan input#pRR { width: 64px; }
+    header { padding: 10px 12px; gap: 6px 8px; }
+    header .state { flex-basis: 100%; order: 3; }
+    .tf { margin-left: 0; order: 4; }
+    .tf button { padding: 5px 9px; }
+    .live { order: 5; flex-basis: 100%; }
+    .legend { padding: 6px 12px; }
+    .cell { padding: 8px 10px; }
+  }
+</style>
+</head>
+<body>
+<nav class="topnav" aria-label="Strategy"><a class="on" href="./" aria-current="page">Fib Pullback</a><a id="toNight" href="night.html">Buy the Night</a><a id="toKalshi" href="kalshi.html">Kalshi Longshots</a><a id="toBtc" href="btc.html">BTC Thesis</a></nav>
+<div class="app">
+  <aside>
+    <div class="brand">
+      <h1>Fib Paper Trader</h1>
+      <div class="meta" id="runAt"></div>
+    </div>
+    <div class="search"><input id="q" placeholder="Filter symbol…" autocomplete="off"></div>
+    <div class="list" id="list"></div>
+  </aside>
+  <main>
+    <header>
+      <h2 id="title">–</h2>
+      <span class="badge" id="sideBadge"></span>
+      <span class="state" id="state"></span>
+      <div class="tf">
+        <button data-tf="15m">15m</button>
+        <button data-tf="1h">1h</button>
+        <button data-tf="4h">4h</button>
+        <button data-tf="1d" class="on">1D</button>
+        <button data-tf="1w">1W</button>
+      </div>
+      <span class="live" id="live"></span>
+    </header>
+    <div class="legend" id="legend"></div>
+    <div id="chart"></div>
+    <div class="info" id="info"></div>
+  </main>
+  <section class="trades">
+    <h3>Hypothetical trades</h3>
+    <div class="hint">Type an entry, take profit and stop. On each refresh the result turns to Win or Loss when price touches the take profit or the stop after you added the trade (both in one bar counts as a loss). Synced to all your devices.</div>
+    <table><thead><tr><th>Sym</th><th>Entry</th><th>TP</th><th>SL</th><th>Result</th><th></th></tr></thead><tbody id="tBody"></tbody></table>
+    <button class="add" id="tAdd" type="button">+ Add trade on this symbol</button>
+    <div class="hint" id="tSync">Connecting…</div>
+  </section>
+</div>
+<script>
+const D = window.FIB_DATA || { items: [], run_at: "no data yet" };
+const params = new URLSearchParams(location.search);
+const LIVE = ["127.0.0.1", "localhost"].includes(location.hostname) && !params.has("hosted");  // local chart_server.py
+// Live stock/SPY candles from the Cloudflare Worker relay (relay/worker.js). Empty = use the published files.
+const RELAY = "https://fib-stock-relay.lukedemianenko.workers.dev/";
+// Strategy switch: night.html sits next to this page on the site; the local chart server doesn't have it, so use the site's copy
+if (LIVE) document.getElementById("toNight").href = "https://lukedemianenko-dotcom.github.io/fib-paper-charts/night.html";
+if (LIVE) document.getElementById("toKalshi").href = "https://lukedemianenko-dotcom.github.io/fib-paper-charts/kalshi.html";
+if (!LIVE && location.hash === "#night") location.replace("night.html");                  // old #night links
+const LC = LightweightCharts;
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const fmt = (x, ref) => {
+  if (x == null || isNaN(x)) return "–";
+  const a = Math.abs(ref ?? x), d = a >= 10 ? 2 : a >= 1 ? 3 : 5;
+  return Number(x).toLocaleString(undefined, { minimumFractionDigits: d, maximumFractionDigits: d });
+};
+const pct = r => `${(r * 100).toFixed(1).replace(".0", "")}%`;
+
+// Always-on markets: Fib levels are drawn automatically from the latest swing on each timeframe.
+const MARKETS = [
+  { kind: "market", symbol: "SPY", cls: "stock", sector: "S&P 500 ETF" },
+  { kind: "market", symbol: "BTC", cls: "crypto", sector: "Bitcoin" },
+];
+const ITEMS = [...MARKETS, ...D.items];
+const RET_TRADE = [0.382, 0.5, 0.618, 0.65, 0.786];
+const RET_AUTO = [0.236, 0.382, 0.5, 0.618, 0.65, 0.786];
+// Zone stops: one red dotted stop per yellow zone line, always at 1:2 risk:reward with the take profit at B
+const ZONE_ENTRIES = [0.5, 0.65], ZONE_RR = 2, ZONE_RR_TEXT = "1:2";
+const zoneStop = z => z + z / ZONE_RR;
+
+// Which timeframes can load for an item
+const tfOk = (it, t) => true;   // every symbol has 15m, 1h, 4h and 1D (stocks from stocks/<SYM>.json)
+const isLive = it => LIVE || it.cls === "crypto";
+
+let sel = 0, tf = "4h", chart, series, timer, priceLines = [], mktUpdated = null;
+document.querySelectorAll(".tf button").forEach(x => x.classList.toggle("on", x.dataset.tf === tf));
+document.getElementById("runAt").textContent =
+  `Last bot run ${D.run_at} · ${LIVE || RELAY ? "live prices on" : "SPY every 15 min · crypto live"}`;
+
+// ---------------------------------------------------------------- data
+async function getJSON(url) {
+  const r = await fetch(url, { cache: "no-store" });
+  if (!r.ok) throw new Error(`${r.status} ${await r.text()}`);
+  return r.json();
+}
+// Crypto: the first load pulls a trailing year in pages of 1,000 bars; later refreshes only fetch the newest bars.
+const cryptoCache = {};
+const isDay = t => t === "1d" || t === "1w";
+async function binance(sym, t) {
+  const url = (extra) => `https://data-api.binance.vision/api/v3/klines?symbol=${sym}USDT&interval=${t}&limit=1000${extra}`;
+  const key = sym + t, since = Date.now() - 366 * 86400e3;
+  let raw = cryptoCache[key];
+  if (!raw) {
+    raw = [];
+    let end = "";
+    for (let i = 0; i < 40; i++) {                       // 15m needs ~36 pages for a year
+      const k = await getJSON(url(end));
+      if (!k.length) break;
+      raw = k.concat(raw);
+      if (k[0][0] <= since || k.length < 1000) break;
+      end = `&endTime=${k[0][0] - 1}`;
+    }
+  } else {
+    const k = await getJSON(url(""));
+    const first = k.length ? k[0][0] : Infinity;
+    raw = raw.filter(x => x[0] < first).concat(k);
+  }
+  raw = raw.filter(x => x[0] >= since || isDay(t));
+  cryptoCache[key] = raw;
+  return raw.map(x => [isDay(t) ? new Date(x[0]).toISOString().slice(0, 10) : Math.floor(x[0] / 1000), +x[1], +x[2], +x[3], +x[4]]);
+}
+let relayAt = null;
+async function loadRows(it, t = tf) {
+  if (LIVE) return getJSON(`/api/candles?symbol=${encodeURIComponent(it.symbol)}&cls=${it.cls}&tf=${t}`);
+  if (it.cls === "crypto") return binance(it.symbol, t);
+  relayAt = null;
+  if (RELAY) {
+    try {
+      const rows = await getJSON(`${RELAY}?symbol=${encodeURIComponent(it.symbol)}&tf=${t}`);
+      if (Array.isArray(rows) && rows.length) { relayAt = new Date(); return rows; }
+    } catch {}
+  }
+  if (it.kind === "market") {
+    const m = await getJSON(`market_data.json?t=${Date.now()}`);
+    mktUpdated = m.updated;
+    return m.symbols[it.symbol][t];
+  }
+  try {
+    const d = await getJSON(`stocks/${encodeURIComponent(it.symbol)}.json?t=${Math.floor(Date.now() / 60000)}`);
+    if (d[t] && d[t].length) return d[t];
+  } catch {}
+  if (t !== "1d") throw new Error("no intraday data yet");
+  return it.candles;
+}
+// Intraday bars arrive as UTC seconds; shift them so the time axis reads in local time.
+const localT = t => typeof t === "number" ? t - new Date(t * 1000).getTimezoneOffset() * 60 : t;
+
+// ---------------------------------------------------------------- auto Fib (always-on markets)
+// ATR zigzag: a swing ends once price reverses 3 x ATR(14) from its extreme.
+// If the move since the last swing point is still smaller than the swing before it, price is pulling back
+// inside that swing, so the levels go on it. Otherwise the newest move is the impulse (B still moving).
+function autoFib(rows, K = 3) {
+  const n = rows.length;
+  if (n < 40) return null;
+  const h = rows.map(r => r[2]), l = rows.map(r => r[3]), c = rows.map(r => r[4]);
+  const atr = new Array(n).fill(NaN);
+  let a = 0;
+  for (let i = 1; i < n; i++) {
+    const tr = Math.max(h[i] - l[i], Math.abs(h[i] - c[i - 1]), Math.abs(l[i] - c[i - 1]));
+    if (i <= 14) { a += tr / 14; if (i === 14) atr[i] = a; } else { a += (tr - a) / 14; atr[i] = a; }
+  }
+  const piv = [];
+  let dir = 0, hiP = h[0], hiI = 0, loP = l[0], loI = 0;
+  for (let i = 1; i < n; i++) {
+    const thr = K * atr[i];
+    if (dir === 0) {
+      if (h[i] > hiP) { hiP = h[i]; hiI = i; }
+      if (l[i] < loP) { loP = l[i]; loI = i; }
+      if (isFinite(thr) && hiP - loP >= thr) {
+        dir = hiI > loI ? 1 : -1;
+        piv.push(dir === 1 ? { i: loI, p: loP } : { i: hiI, p: hiP });
+      }
+    } else if (dir === 1) {
+      if (h[i] > hiP) { hiP = h[i]; hiI = i; }
+      else if (isFinite(thr) && hiP - l[i] >= thr) { piv.push({ i: hiI, p: hiP }); dir = -1; loP = l[i]; loI = i; }
+    } else {
+      if (l[i] < loP) { loP = l[i]; loI = i; }
+      else if (isFinite(thr) && h[i] - loP >= thr) { piv.push({ i: loI, p: loP }); dir = 1; hiP = h[i]; hiI = i; }
+    }
+  }
+  if (!piv.length) return null;
+  const last = piv[piv.length - 1];
+  const cur = dir === 1 ? { i: hiI, p: hiP } : { i: loI, p: loP };          // still-moving extreme
+  const prev = piv.length >= 2 ? piv[piv.length - 2] : null;
+  if (prev && Math.abs(cur.p - last.p) < Math.abs(last.p - prev.p))
+    return { A: prev.p, ai: prev.i, B: last.p, bi: last.i, up: last.p > prev.p, live: false };
+  return { A: last.p, ai: last.i, B: cur.p, bi: cur.i, up: cur.p > last.p, live: true };
+}
+
+// ---------------------------------------------------------------- list
+function renderList() {
+  const q = document.getElementById("q").value.trim().toUpperCase();
+  const groups = [["market", "Markets · auto Fib"], ["order", "Orders for next session"], ["open", "Open positions"], ["watch", "Watchlist"]];
+  const el = document.getElementById("list"); el.innerHTML = "";
+  for (const [k, label] of groups) {
+    const rows = ITEMS.map((it, i) => [it, i]).filter(([it]) => it.kind === k && (!q || it.symbol.toUpperCase().includes(q)));
+    if (!rows.length) continue;
+    const g = document.createElement("div"); g.className = "group"; g.textContent = `${label} · ${rows.length}`; el.appendChild(g);
+    for (const [it, i] of rows) {
+      const d = document.createElement("div");
+      d.className = "item" + (i === sel ? " sel" : "");
+      const sub = it.kind === "market" ? `${it.sector} · 15m · 1h · 4h · 1D`
+        : it.kind === "order" ? `${it.status} · R:R ${it.rr.toFixed(1)} · ${it.trigger.replaceAll("_", " ")}`
+        : it.kind === "open" ? `entered ${it.date} · ${it.R >= 0 ? "+" : ""}${it.R.toFixed(2)}R`
+        : it.status === "IN ZONE" ? `in zone · ${it.days_left} day${it.days_left === 1 ? "" : "s"} left` : `waiting for 50% · ${it.sector}`;
+      const badge = it.kind === "market" ? "" : `<span class="badge ${it.side}">${it.side}</span>`;
+      d.innerHTML = `<span class="sym">${it.symbol}</span>${badge}<span class="sub">${sub}</span>`;
+      d.onclick = () => { sel = i; renderList(); show(); };
+      el.appendChild(d);
+    }
+  }
+}
+
+// ---------------------------------------------------------------- chart
+function makeChart() {
+  chart = LC.createChart(document.getElementById("chart"), {
+    autoSize: true,
+    layout: { background: { color: css("--bg") }, textColor: css("--ink2"), fontSize: 12 },
+    grid: { vertLines: { color: css("--line") }, horzLines: { color: css("--line") } },
+    rightPriceScale: { borderColor: css("--line"), scaleMargins: { top: 0.08, bottom: 0.08 } },
+    timeScale: { borderColor: css("--line"), rightOffset: 8 },
+    crosshair: { mode: LC.CrosshairMode.Normal },
+  });
+  series = chart.addCandlestickSeries({ upColor: "#ffffff", downColor: "#2962ff", borderVisible: false,
+    wickUpColor: "#ffffff", wickDownColor: "#2962ff", priceLineColor: "#ffffff" });
+}
+
+function setLegend(it) {
+  const L = (c, s, t) => `<span><i style="border-color:var(${c});border-top-style:${s}"></i>${t}</span>`;
+  document.getElementById("legend").innerHTML = it.kind === "market"
+    ? L("--gold", "dashed", "50–65% zone") + L("--down", "dotted", "1:2 stop for each zone line (TP = B)") + L("--fib", "dotted", "Fib level") + L("--up", "solid", "Prior extreme (B) and extensions")
+    : L("--entry", "solid", "Entry") + L("--down", "solid", "Stop") + L("--up", "solid", "Take profit") + L("--gold", "dashed", "Entry zone 50–65%") + L("--down", "dotted", "1:2 zone stops") + L("--fib", "dotted", "Fib level");
+}
+
+function drawLevels(it, fib) {
+  priceLines.forEach(p => series.removePriceLine(p)); priceLines = [];
+  if (!fib) return;
+  const { A, B } = fib, lv = r => B - r * (B - A), ext = e => A + e * (B - A);
+  const add = (price, color, title, style = LC.LineStyle.Solid, width = 2) =>
+    priceLines.push(series.createPriceLine({ price, color, title, lineStyle: style, lineWidth: width, axisLabelVisible: true }));
+  for (const r of (it.kind === "market" ? RET_AUTO : RET_TRADE)) {
+    const zone = r === 0.5 || r === 0.65;
+    add(lv(r), zone ? css("--gold") : css("--fib"), pct(r), zone ? LC.LineStyle.Dashed : LC.LineStyle.Dotted, 1);
+  }
+  add(A, css("--fib"), "A", LC.LineStyle.Dotted, 1);
+  // Two 1:2 stops, one for each zone line: entering at depth z, the take profit is B, so the reward is z of the move
+  // and a 1:2 stop sits half that distance beyond the entry, at depth z × 1.5 (50% -> 75%, 65% -> 97.5%).
+  for (const z of ZONE_ENTRIES) add(lv(zoneStop(z)), css("--down"), `SL ${ZONE_RR_TEXT} · ${pct(z)} entry`, LC.LineStyle.Dotted, 2);
+  if (it.kind === "market") {
+    add(B, css("--up"), fib.live ? "B (still moving)" : "B", LC.LineStyle.Solid, 1);
+    add(ext(1.272), css("--up"), "1.272 ext", LC.LineStyle.Solid, 1);
+    add(ext(1.618), css("--up"), "1.618 ext", LC.LineStyle.Solid, 1);
+    return;
+  }
+  add(B, css("--up"), "TP1 · B (50%)");
+  add(it.T2 ?? ext(1.272), css("--up"), "TP2 · 1.272 (25%)");
+  add(it.T3 ?? ext(1.618), css("--up"), "TP3 · 1.618 (25%)");
+  if (it.entry != null) add(it.entry, css("--entry"), it.kind === "order" ? "Entry ≈ next open" : "Entry");
+  if (it.stop != null) add(it.stop, css("--down"), "Stop");
+}
+
+function setCandles(it, rows, fib) {
+  series.setData(rows.map(r => ({ time: localT(r[0]), open: r[1], high: r[2], low: r[3], close: r[4] })));
+  const marks = [];
+  if (fib && it.kind === "market") {
+    marks.push({ time: localT(rows[fib.ai][0]), position: fib.up ? "belowBar" : "aboveBar", color: css("--fib"), shape: "circle", text: "A" });
+    marks.push({ time: localT(rows[fib.bi][0]), position: fib.up ? "aboveBar" : "belowBar", color: css("--up"), shape: "circle", text: "B" });
+  } else if (it.date) {
+    const want = isDay(tf) ? it.date : Math.floor(Date.parse(it.date + "T00:00:00Z") / 1000);
+    const hit = rows.find(r => r[0] >= want);
+    if (hit) marks.push({ time: localT(hit[0]), position: it.side === "long" ? "belowBar" : "aboveBar", color: css("--entry"),
+      shape: it.side === "long" ? "arrowUp" : "arrowDown", text: it.kind === "order" ? "signal" : it.kind === "open" ? "entry" : "zone" });
+  }
+  marks.sort((a, b) => (a.time > b.time) - (a.time < b.time));
+  series.setMarkers(marks);
+}
+
+function info(it, last, fib) {
+  const cells = [];
+  const c = (k, v, cls = "") => cells.push(`<div class="cell"><div class="k">${k}</div><div class="v ${cls}">${v}</div></div>`);
+  const ref = fib ? fib.B : it.B;
+  c("Last price", fmt(last, ref));
+  if (fib) {
+    const { A, B } = fib, lv = r => B - r * (B - A), ext = e => A + e * (B - A);
+    if (it.kind === "market") {
+      const back = (B - last) / (B - A);
+      const where = back < 0 ? "beyond B" : back < 0.5 ? "short of the zone" : back <= 0.65 ? "in the 50–65% zone"
+        : back <= 0.786 ? "past the zone" : back <= 1 ? "past 78.6%: move at risk" : "past A: move failed";
+      c(fib.up ? "Up-move" : "Down-move", `${fmt(A, B)} → ${fmt(B, B)}`, fib.up ? "up" : "down");
+      c("Pulled back", `${(back * 100).toFixed(1)}% <small>${where}</small>`);
+      c("1:2 stops <small>50% / 65% entry</small>", `${fmt(lv(zoneStop(0.5)), B)} / ${fmt(lv(zoneStop(0.65)), B)}`, "down");
+      c("Zone 50–65%", `${fmt(lv(0.5), B)} – ${fmt(lv(0.65), B)}`, "gold");
+      c("78.6%", fmt(lv(0.786), B), "down");
+      c("1.272 ext", fmt(ext(1.272), B), "up");
+      c("1.618 ext", fmt(ext(1.618), B), "up");
+    } else {
+      const risk = it.entry != null && it.stop != null ? Math.abs(it.entry - it.stop) : null;
+      const R = p => risk ? ` <small>${(Math.abs(p - it.entry) / risk).toFixed(1)}R</small>` : "";
+      if (it.kind === "watch") {
+        c("Entry zone 50–65%", `${fmt(lv(0.5), B)} – ${fmt(lv(0.65), B)}`, "gold");
+        c("Cancels below", fmt(lv(0.786), B), "down");
+        c("Days left in zone", it.days_left ?? "not reached");
+      } else {
+        c("Entry", fmt(it.entry, B), "entry");
+        c("Stop", fmt(it.stop, B) + (risk ? ` <small>${(risk / it.entry * 100).toFixed(1)}%</small>` : ""), "down");
+      }
+      c("TP1 · old high", fmt(B, B) + R(B), "up");
+      c("TP2 · 1.272", fmt(it.T2 ?? ext(1.272), B) + R(it.T2 ?? ext(1.272)), "up");
+      c("TP3 · 1.618", fmt(it.T3 ?? ext(1.618), B) + R(it.T3 ?? ext(1.618)), "up");
+      if (it.kind === "order") { c("Quantity", it.qty); c("Risk", `$${Math.round(it.risk_usd)}`); }
+      if (it.kind === "open") { c("Open result", `${it.R >= 0 ? "+" : ""}${it.R.toFixed(2)}R`, it.R >= 0 ? "up" : "down"); c("Reached TP1", it.hit_B ? "yes · stop at entry" : "no"); }
+    }
+  } else c("Fib levels", "no clear swing of 3+ ATR on this timeframe yet");
+  document.getElementById("info").innerHTML = cells.join("");
+}
+
+// ---------------------------------------------------------------- show
+async function show() {
+  clearInterval(timer);
+  const it = ITEMS[sel];
+  if (!it) return;
+  document.querySelectorAll(".tf button").forEach(b => {
+    b.disabled = !tfOk(it, b.dataset.tf);
+    b.title = b.disabled ? "Needs the local chart server for this stock" : "";
+  });
+  if (!tfOk(it, tf)) tf = "1d";
+  document.querySelectorAll(".tf button").forEach(x => x.classList.toggle("on", x.dataset.tf === tf));
+  chart.applyOptions({ timeScale: { timeVisible: !isDay(tf), secondsVisible: false } });
+  document.getElementById("title").textContent = it.symbol;
+  const sb = document.getElementById("sideBadge");
+  setLegend(it);
+  const liveEl = document.getElementById("live");
+  const refresh = async fit => {
+    let rows;
+    try {
+      rows = await loadRows(it);
+      if (isLive(it)) { liveEl.className = "live on"; liveEl.textContent = `Live · ${new Date().toLocaleTimeString()}`; }
+      else if (relayAt) { liveEl.className = "live on"; liveEl.textContent = `Live · ${relayAt.toLocaleTimeString()}`; }
+      else if (it.kind === "market") { liveEl.className = "live on"; liveEl.textContent = `Updated ${mktUpdated} · ~15 min delay`; }
+      else { liveEl.className = "live on"; liveEl.textContent = "Updated every 15 min · ~15 min delay"; }
+    } catch (e) {
+      rows = it.candles || [];
+      liveEl.className = "live"; liveEl.textContent = rows.length ? "Feed failed: showing bot snapshot" : "Feed failed";
+      if (tf !== "1d" && it.kind !== "market") tf = "1d";
+    }
+    if (ITEMS[sel] !== it || !rows || !rows.length) return;
+    const fib = it.kind === "market" ? autoFib(rows) : { A: it.A, B: it.B, up: it.side === "long" };
+    if (it.kind === "market") {
+      sb.textContent = fib ? (fib.up ? "up-move" : "down-move") : "no swing"; sb.className = `badge ${fib ? (fib.up ? "long" : "short") : ""}`;
+      document.getElementById("state").textContent = `Auto Fib · ${it.sector}`;
+    } else {
+      sb.textContent = it.side; sb.className = `badge ${it.side}`;
+      document.getElementById("state").textContent = `${it.status} · ${it.sector}`;
+    }
+    drawLevels(it, fib);
+    setCandles(it, rows, fib);
+    lastPrice = rows[rows.length - 1][4];
+    info(it, lastPrice, fib);
+    const pp = plans[it.symbol];
+    if (pp && pp.entry == null && (pp.sl != null || pp.rr || pp.tp != null)) { pp.entry = roundPx(lastPrice); syncURL(); }
+    drawPlan();
+    checkTrades(it, rows);
+    if (fit) chart.timeScale().setVisibleLogicalRange({ from: rows.length - 160, to: rows.length + 8 });
+  };
+  fillPlanInputs(); drawPlan(); syncURL();
+  await refresh(true);
+  timer = setInterval(() => refresh(false), it.cls === "crypto" ? 60_000 : 15_000);
+}
+
+// ---------------------------------------------------------------- trade plan (stop loss / take profit)
+// URL: ?sym=SPY&tf=15m&entry=739&sl=735&rr=1:2   (or &tp=747 instead of rr; rr also takes 0.9:1, 1:2.3, 1.5)
+// Risk:Reward "a:b" puts the take profit b/a times as far from the entry as the stop.
+const plans = {};
+let planLines = [], lastPrice = null;
+const $ = id => document.getElementById(id) || { value: '', classList: { toggle() {} }, set textContent(v) {}, set innerHTML(v) {}, set onclick(v) {}, set oninput(v) {} };
+const num = v => { const x = parseFloat(v); return isFinite(x) ? x : null; };
+const RR_PRESETS = ["0.9:1", "1:1", "1:1.5", "1:2", "1:2.3", "1:3"];
+function parseRR(s) {
+  if (s == null || s === "") return null;
+  s = String(s).trim();
+  if (s.includes(":")) { const [a, b] = s.split(":").map(Number); return a > 0 && b > 0 ? b / a : null; }
+  const x = Number(s); return x > 0 ? x : null;
+}
+const rrText = r => r >= 1 ? `1:${+r.toFixed(2)}` : `${+(1 / r).toFixed(2)}:1`;
+const roundPx = p => { const a = Math.abs(p), d = a >= 10 ? 2 : a >= 1 ? 3 : 5; return +p.toFixed(d); };
+const planFor = sym => plans[sym] || (plans[sym] = {});
+
+function resolvePlan(p) {
+  if (!p || p.entry == null || p.sl == null) return null;
+  const risk = Math.abs(p.entry - p.sl);
+  if (!risk) return null;
+  const long = p.sl < p.entry;
+  let tp = p.tp, R = null;
+  if (p.lead !== "tp" && parseRR(p.rr)) { R = parseRR(p.rr); tp = long ? p.entry + R * risk : p.entry - R * risk; }
+  else if (tp != null) R = Math.abs(tp - p.entry) / risk;
+  if (tp != null && (long ? tp <= p.entry : tp >= p.entry)) return { entry: p.entry, sl: p.sl, long, risk, bad: true };
+  return { entry: p.entry, sl: p.sl, tp, R, long, risk };
+}
+
+function fillPlanInputs() {
+  const p = plans[ITEMS[sel].symbol] || {};
+  const r = resolvePlan(p);
+  const set = (id, v) => { const el = $(id); if (document.activeElement !== el) el.value = v ?? ""; el.classList.toggle("set", v != null && v !== ""); };
+  set("pEntry", p.entry); set("pSL", p.sl);
+  set("pRR", p.lead === "tp" ? (r && r.R ? rrText(r.R) : "") : p.rr);
+  set("pTP", p.lead === "tp" ? p.tp : (r && r.tp != null ? roundPx(r.tp) : null));
+  const active = p.lead !== "tp" ? p.rr : (r && r.R ? rrText(r.R) : null);
+  [].forEach(b => b.classList.toggle("on", parseRR(b.textContent) === parseRR(active)));
+}
+
+function drawPlan() {
+  planLines.forEach(l => series.removePriceLine(l)); planLines = [];
+  const p = plans[ITEMS[sel].symbol], r = resolvePlan(p), out = $("pOut");
+  fillPlanInputs();
+  if (!r) {
+    out.textContent = p && (p.entry != null || p.sl != null) ? "Add an entry and a stop to draw the plan."
+      : "Type a stop (entry fills with the last price), then pick a ratio or type a take profit. Everything is saved in the link.";
+    return;
+  }
+  if (r.bad) { out.textContent = "The take profit is on the wrong side of the entry for this stop."; }
+  const add = (price, color, title, w = 2) =>
+    planLines.push(series.createPriceLine({ price, color, title, lineWidth: w, lineStyle: LC.LineStyle.Solid, axisLabelVisible: true }));
+  const pc = x => `${(x / r.entry * 100).toFixed(2)}%`;
+  add(r.entry, css("--entry"), `Plan entry`);
+  add(r.sl, css("--down"), `SL −1R (${pc(r.risk)})`);
+  if (r.bad) return;
+  if (r.tp != null) add(r.tp, css("--up"), `TP ${rrText(r.R)} (+${r.R.toFixed(2)}R)`);
+  const now = lastPrice != null ? (r.long ? lastPrice - r.entry : r.entry - lastPrice) / r.risk : null;
+  out.innerHTML = `<b>${r.long ? "Long" : "Short"}</b> · entry ${fmt(r.entry, r.entry)} · stop ${fmt(r.sl, r.entry)} (risk ${fmt(r.risk, r.entry)} = ${pc(r.risk)})`
+    + (r.tp != null ? ` · take profit ${fmt(r.tp, r.entry)} (<b>${rrText(r.R)}</b>, +${r.R.toFixed(2)}R = ${pc(Math.abs(r.tp - r.entry))})` : " · pick a ratio or type a take profit")
+    + (now != null ? ` · price now <b>${now >= 0 ? "+" : ""}${now.toFixed(2)}R</b>` : "");
+}
+
+function syncURL() {
+  const it = ITEMS[sel], p = plans[it.symbol] || {};
+  const q = [["sym", it.symbol], ["tf", tf]];
+  if (p.entry != null) q.push(["entry", p.entry]);
+  if (p.sl != null) q.push(["sl", p.sl]);
+  if (p.lead === "tp" && p.tp != null) q.push(["tp", p.tp]); else if (p.rr) q.push(["rr", p.rr]);
+  if (params.has("hosted")) q.push(["hosted", "1"]);
+  const s = q.map(([k, v]) => `${k}=${encodeURIComponent(v).replace(/%3A/gi, ":")}`).join("&");
+  history.replaceState(null, "", `${location.pathname}?${s}`);
+}
+
+function onPlan(field) {
+  const p = planFor(ITEMS[sel].symbol);
+  if (field === "entry") p.entry = num($("pEntry").value);
+  if (field === "sl") {
+    p.sl = num($("pSL").value);
+    if (p.entry == null && p.sl != null && lastPrice != null) p.entry = roundPx(lastPrice);
+  }
+  if (field === "rr") { p.rr = $("pRR").value.trim() || null; p.lead = "rr"; p.tp = null; }
+  if (field === "tp") { p.tp = num($("pTP").value); p.lead = p.tp != null ? "tp" : "rr"; }
+  drawPlan(); syncURL();
+}
+$("pEntry").oninput = () => onPlan("entry");
+$("pSL").oninput = () => onPlan("sl");
+$("pRR").oninput = () => onPlan("rr");
+$("pTP").oninput = () => onPlan("tp");
+$("pLast").onclick = () => { if (lastPrice != null) { planFor(ITEMS[sel].symbol).entry = roundPx(lastPrice); drawPlan(); syncURL(); } };
+$("pClear").onclick = () => { delete plans[ITEMS[sel].symbol]; drawPlan(); syncURL(); };
+$("pCopy").onclick = async () => {
+  try { await navigator.clipboard.writeText(location.href); $("pCopy").textContent = "Copied"; }
+  catch { prompt("Copy this link:", location.href); }
+  setTimeout(() => $("pCopy").textContent = "Copy link", 1500);
+};
+$("pChips").innerHTML = RR_PRESETS.map(r => `<button type="button">${r}</button>`).join("");
+[].forEach(b => b.onclick = () => {
+  const p = planFor(ITEMS[sel].symbol);
+  p.rr = b.textContent; p.lead = "rr"; p.tp = null;
+  if (p.entry == null && lastPrice != null) p.entry = roundPx(lastPrice);
+  drawPlan(); syncURL();
+});
+
+// Opening a link with a plan in it
+{
+  const sym = params.get("sym");
+  const i = sym ? ITEMS.findIndex(x => x.symbol.toUpperCase() === sym.toUpperCase()) : -1;
+  if (i >= 0) sel = i;
+  if (["15m", "1h", "4h", "1d", "1w"].includes(params.get("tf"))) tf = params.get("tf");
+  if (["entry", "sl", "tp", "rr"].some(k => params.has(k))) {
+    plans[ITEMS[sel].symbol] = { entry: num(params.get("entry")), sl: num(params.get("sl")), tp: num(params.get("tp")),
+      rr: params.get("rr"), lead: params.has("tp") && !params.has("rr") ? "tp" : "rr" };
+  }
+}
+
+document.querySelectorAll(".tf button").forEach(b => b.onclick = () => {
+  if (b.disabled) return;
+  tf = b.dataset.tf; show();
+});
+document.getElementById("q").oninput = renderList;
+document.addEventListener("keydown", e => {
+  if (e.target.tagName === "INPUT" || !["ArrowDown", "ArrowUp"].includes(e.key)) return;
+  sel = Math.max(0, Math.min(ITEMS.length - 1, sel + (e.key === "ArrowDown" ? 1 : -1)));
+  renderList(); show(); e.preventDefault();
+});
+
+// ---------------------------------------------------------------- hypothetical trades (synced through Firebase, cached locally)
+const TKEY = "fibHypoTrades";
+const DB = "https://fib-trades-default-rtdb.firebaseio.com/fibTrades";
+let trades = JSON.parse(localStorage.getItem(TKEY) || "[]"), syncOk = null;
+const cache = () => localStorage.setItem(TKEY, JSON.stringify(trades));
+async function dbReq(path, method = "GET", body) {
+  const r = await fetch(`${DB}${path}.json`, { method, body: body ? JSON.stringify(body) : undefined, cache: "no-store" });
+  if (!r.ok) throw new Error(r.status);
+  return r.json();
+}
+function syncNote(ok) { syncOk = ok; const el = document.getElementById("tSync"); if (el) el.textContent = ok ? "Synced across your devices" : "Not synced (offline or database locked); saved on this device"; }
+async function putTrade(t) { cache(); try { await dbReq(`/${t.id}`, "PUT", t); syncNote(true); } catch { syncNote(false); } }
+async function delTrade(id) { cache(); try { await dbReq(`/${id}`, "DELETE"); syncNote(true); } catch { syncNote(false); } }
+async function pullTrades() {
+  if (document.activeElement && document.activeElement.closest && document.activeElement.closest(".trades")) return; // don't clobber typing
+  try {
+    const remote = await dbReq("") || {};
+    if (syncOk === null && !Object.keys(remote).length && trades.length) for (const t of trades) await dbReq(`/${t.id}`, "PUT", t); // first sync: upload local
+    else trades = Object.values(remote).sort((a, b) => b.id - a.id);
+    cache(); syncNote(true); renderTrades();
+  } catch { syncNote(false); }
+}
+const saveTrades = cache;
+const barSec = r => typeof r[0] === "number" ? r[0] : Date.parse(r[0] + "T00:00:00Z") / 1000;
+const TF_SEC = { "15m": 900, "1h": 3600, "4h": 14400, "1d": 86400, "1w": 604800 };
+function judge(t, rows, tfr = tf) {
+  if (t.result || t.entry == null || t.tp == null || t.sl == null) return;
+  const long = t.tp > t.entry;
+  if (long ? !(t.sl < t.entry) : !(t.sl > t.entry)) return;
+  const span = TF_SEC[tfr] || 86400;
+  for (const r of rows) {
+    if (barSec(r) + span <= t.added) continue;            // bar finished before the trade was added
+    const hitTP = long ? r[2] >= t.tp : r[3] <= t.tp, hitSL = long ? r[3] <= t.sl : r[2] >= t.sl;
+    if (hitSL) { t.result = "Loss"; break; }
+    if (hitTP) { t.result = "Win"; break; }
+  }
+}
+function checkTrades(it, rows) {
+  let changed = false;
+  for (const t of trades) if (t.sym === it.symbol && !t.result) { judge(t, rows); if (t.result) { t.done = Date.now(); changed = true; putTrade(t); } }
+  if (changed) saveTrades();
+  renderTrades();
+}
+async function checkOthers() {           // trades on symbols not on screen
+  const syms = [...new Set(trades.filter(t => !t.result && t.sym !== ITEMS[sel].symbol).map(t => t.sym))];
+  for (const sym of syms) {
+    const it = ITEMS.find(x => x.symbol === sym); if (!it) continue;
+    try { const t15 = tfOk(it, "15m") ? "15m" : "1d"; const rows = await loadRows(it, t15); trades.filter(t => t.sym === sym && !t.result).forEach(t => { judge(t, rows, t15); if (t.result) putTrade(t); }); } catch {}
+  }
+  saveTrades(); renderTrades();
+}
+function renderTrades() {
+  const b = document.getElementById("tBody"), cell = (t, k) => `<input data-id="${t.id}" data-k="${k}" type="number" step="any" inputmode="decimal" value="${t[k] ?? ""}" ${t.result ? "disabled" : ""}>`;
+  b.innerHTML = trades.length ? trades.map(t => {
+    const ok = t.entry != null && t.tp != null && t.sl != null;
+    const res = t.result ? `<span class="res ${t.result.toLowerCase()}">${t.result}</span>` : `<span class="res open">${ok ? "Open" : "–"}</span>`;
+    return `<tr><td>${t.sym}</td><td>${cell(t, "entry")}</td><td>${cell(t, "tp")}</td><td>${cell(t, "sl")}</td><td>${res}</td><td><button class="x" data-del="${t.id}" title="Delete">×</button></td></tr>`;
+  }).join("") : `<tr><td colspan="6" style="color:var(--muted);padding:10px 12px">No trades yet.</td></tr>`;
+  b.querySelectorAll("input").forEach(i => i.onchange = () => {
+    const t = trades.find(x => x.id == i.dataset.id); const v = parseFloat(i.value);
+    t[i.dataset.k] = isFinite(v) ? v : null; t.added = Math.floor(Date.now() / 1000); putTrade(t); renderTrades();
+  });
+  b.querySelectorAll("[data-del]").forEach(x => x.onclick = () => { const id = x.dataset.del; trades = trades.filter(t => t.id != id); delTrade(id); renderTrades(); });
+}
+document.getElementById("tAdd").onclick = () => {
+  trades.unshift({ id: Date.now(), sym: ITEMS[sel].symbol, entry: lastPrice != null ? +lastPrice.toFixed(2) : null, tp: null, sl: null,
+    added: Math.floor(Date.now() / 1000), result: null });
+  putTrade(trades[0]); renderTrades();
+};
+renderTrades(); pullTrades(); setInterval(pullTrades, 15_000); setInterval(checkOthers, 60_000);
+
+makeChart(); renderList(); show();
+</script>
+</body>
+</html>
