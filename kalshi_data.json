@@ -1,0 +1,451 @@
+{
+ "updated": "Sat Dec 19, 7:05 AM ET",
+ "live": {
+  "since": "Nov 13, 2026",
+  "orders": 2382,
+  "filled": 138,
+  "fill_rate": 0.059278350515463915,
+  "bought": 138,
+  "open": 122,
+  "won": 13,
+  "lost": 3,
+  "settled": 16,
+  "win_rate": 0.8125,
+  "avg_cost": 0.9035,
+  "avg_cost_all": 0.9395579710144927,
+  "pnl_per": -0.09099999999999998,
+  "roi": -0.10071942446043164,
+  "events": 16,
+  "p": 0.8252656482196739,
+  "open_busiest_month": "January 2027",
+  "open_busiest_count": 118
+ },
+ "backtest": [
+  {
+   "name": "Where the rule was found",
+   "covers": "Events before Mar 7, 2026",
+   "n": 568,
+   "win_rate": 0.971830985915493,
+   "avg_cost": 0.9164542253521127,
+   "pnl_per": 0.0553767605633803,
+   "roi": 0.0604250152724255,
+   "p": 0.0
+  },
+  {
+   "name": "Later events, same categories",
+   "covers": "Mar 7, 2026 onward",
+   "n": 83,
+   "win_rate": 0.963855421686747,
+   "avg_cost": 0.9222512048192771,
+   "pnl_per": 0.041604216867469894,
+   "roi": 0.04511158852389094,
+   "p": 0.0325
+  },
+  {
+   "name": "Categories never examined",
+   "covers": "Entertainment, Elections, Economics",
+   "n": 353,
+   "win_rate": 0.9518413597733711,
+   "avg_cost": 0.9160829320113314,
+   "pnl_per": 0.03575842776203967,
+   "roi": 0.039034050862108365,
+   "p": 0.002
+  },
+  {
+   "name": "Everything since March 2026",
+   "covers": "All categories",
+   "n": 154,
+   "win_rate": 0.922077922077922,
+   "avg_cost": 0.9215558441558441,
+   "pnl_per": 0.0005220779220779309,
+   "roi": 0.0005665179439626475,
+   "p": 0.4796
+  }
+ ],
+ "kelly": {
+  "start": 100000.0,
+  "p": 0.963855421686747,
+  "cash": 1758.586000000002,
+  "tied_up": 94394.214,
+  "value": 100015.92899999999,
+  "split": 34.50912810054152,
+  "cut": 0,
+  "realized": -3847.199999999999,
+  "bets": 83,
+  "open": 69,
+  "skipped_edge": 55,
+  "skipped_cash": 0,
+  "curve": [
+   [
+    "2026-11-13",
+    100000.0
+   ],
+   [
+    "2026-11-14",
+    100000.0
+   ],
+   [
+    "2026-11-15",
+    100042.25
+   ],
+   [
+    "2026-11-16",
+    100042.25
+   ],
+   [
+    "2026-11-18",
+    100084.5
+   ],
+   [
+    "2026-11-19",
+    100084.5
+   ],
+   [
+    "2026-11-20",
+    100084.5
+   ],
+   [
+    "2026-11-21",
+    100084.5
+   ],
+   [
+    "2026-11-22",
+    100084.5
+   ],
+   [
+    "2026-11-23",
+    100084.5
+   ],
+   [
+    "2026-11-24",
+    100126.75
+   ],
+   [
+    "2026-11-26",
+    100126.75
+   ],
+   [
+    "2026-11-27",
+    100439.53
+   ],
+   [
+    "2026-11-28",
+    100439.53
+   ],
+   [
+    "2026-11-29",
+    100439.53
+   ],
+   [
+    "2026-11-30",
+    100439.53
+   ],
+   [
+    "2026-12-01",
+    100827.58
+   ],
+   [
+    "2026-12-02",
+    100827.58
+   ],
+   [
+    "2026-12-03",
+    100827.58
+   ],
+   [
+    "2026-12-04",
+    101217.43
+   ],
+   [
+    "2026-12-05",
+    101217.43
+   ],
+   [
+    "2026-12-06",
+    101260.18
+   ],
+   [
+    "2026-12-07",
+    101260.18
+   ],
+   [
+    "2026-12-10",
+    101260.18
+   ],
+   [
+    "2026-12-12",
+    101576.73
+   ],
+   [
+    "2026-12-13",
+    101782.23
+   ],
+   [
+    "2026-12-14",
+    101782.23
+   ],
+   [
+    "2026-12-15",
+    101782.23
+   ],
+   [
+    "2026-12-16",
+    99581.58
+   ],
+   [
+    "2026-12-17",
+    96012.24
+   ],
+   [
+    "2026-12-18",
+    96152.8
+   ]
+  ],
+  "settled": [
+   {
+    "date": "Dec 18, 2026",
+    "question": "Will Trump's approval rating increase this week? (12/11-12/18) | Above 36.9%",
+    "contracts": 1757,
+    "staked": 1616.44,
+    "pnl": 140.55999999999995
+   },
+   {
+    "date": "Dec 17, 2026",
+    "question": "Will any of Google, Meta, Amazon, Tesla, or X accept crypto for any of their core services in 2026?",
+    "contracts": 2588,
+    "staked": 2199.7999999999997,
+    "pnl": -2199.7999999999997
+   },
+   {
+    "date": "Dec 17, 2026",
+    "question": "Will FIFA scrap its Peace Prize at its December meeting? | Yes",
+    "contracts": 2633,
+    "staked": 2238.0499999999997,
+    "pnl": 394.9500000000003
+   },
+   {
+    "date": "Dec 17, 2026",
+    "question": "Will Trump veto the Epstein Files Transparency Act II? | Yes",
+    "contracts": 1939,
+    "staked": 1764.49,
+    "pnl": -1764.49
+   },
+   {
+    "date": "Dec 16, 2026",
+    "question": "Will the House amend the Protect College Sports Act? | Yes",
+    "contracts": 2589,
+    "staked": 2200.65,
+    "pnl": -2200.65
+   },
+   {
+    "date": "Dec 13, 2026",
+    "question": "Will Donald Trump attend UFC 335? | Yes",
+    "contracts": 2055,
+    "staked": 1849.5,
+    "pnl": 205.5
+   },
+   {
+    "date": "Dec 12, 2026",
+    "question": "Government shutdown on Dec 12, 2026? | Yes",
+    "contracts": 2435,
+    "staked": 2118.45,
+    "pnl": 316.5500000000002
+   },
+   {
+    "date": "Dec 6, 2026",
+    "question": "Will Mamdani sign an executive order this week? (11/29 - 12/5) | Above 0",
+    "contracts": 855,
+    "staked": 812.25,
+    "pnl": 42.75
+   },
+   {
+    "date": "Dec 4, 2026",
+    "question": "Will Trump's approval rating increase this week? (11/27-12/4) | Above 36.3%",
+    "contracts": 2599,
+    "staked": 2209.15,
+    "pnl": 389.8499999999999
+   },
+   {
+    "date": "Dec 1, 2026",
+    "question": "Will Trump order more tariffs in Nov 2026? | Yes",
+    "contracts": 2587,
+    "staked": 2198.95,
+    "pnl": 388.0500000000002
+   },
+   {
+    "date": "Nov 27, 2026",
+    "question": "Will Trump's approval rating increase this week? (11/20-11/27) | Above 37.0%",
+    "contracts": 2406,
+    "staked": 2093.22,
+    "pnl": 312.7800000000002
+   },
+   {
+    "date": "Nov 24, 2026",
+    "question": "Will courts let the 75-country visa suspension resume? | Yes",
+    "contracts": 845,
+    "staked": 802.75,
+    "pnl": 42.25
+   },
+   {
+    "date": "Nov 18, 2026",
+    "question": "Will League City vote to keep its Flock cameras? | Yes",
+    "contracts": 845,
+    "staked": 802.75,
+    "pnl": 42.25
+   },
+   {
+    "date": "Nov 15, 2026",
+    "question": "Will Donald Trump attend UFC 334? | Yes",
+    "contracts": 845,
+    "staked": 802.75,
+    "pnl": 42.25
+   }
+  ]
+ },
+ "settled_bets": [
+  {
+   "date": "Dec 18, 2026",
+   "question": "Will Trump's approval rating increase this week? (12/11-12/18) | Above 36.9%",
+   "side": "NO",
+   "cost": 0.92,
+   "result": "NO",
+   "pnl": 0.07999999999999996,
+   "category": "Politics"
+  },
+  {
+   "date": "Dec 17, 2026",
+   "question": "Will any of Google, Meta, Amazon, Tesla, or X accept crypto for any of their core services in 2026?",
+   "side": "NO",
+   "cost": 0.85,
+   "result": "YES",
+   "pnl": -0.85,
+   "category": "Companies"
+  },
+  {
+   "date": "Dec 17, 2026",
+   "question": "Will FIFA scrap its Peace Prize at its December meeting? | Yes",
+   "side": "NO",
+   "cost": 0.85,
+   "result": "NO",
+   "pnl": 0.15000000000000002,
+   "category": "Politics"
+  },
+  {
+   "date": "Dec 17, 2026",
+   "question": "Will Trump veto the Epstein Files Transparency Act II? | Yes",
+   "side": "NO",
+   "cost": 0.91,
+   "result": "YES",
+   "pnl": -0.91,
+   "category": "Politics"
+  },
+  {
+   "date": "Dec 16, 2026",
+   "question": "Will the House amend the Protect College Sports Act? | Yes",
+   "side": "NO",
+   "cost": 0.85,
+   "result": "YES",
+   "pnl": -0.85,
+   "category": "Politics"
+  },
+  {
+   "date": "Dec 13, 2026",
+   "question": "Will Donald Trump attend UFC 335? | Yes",
+   "side": "NO",
+   "cost": 0.9,
+   "result": "NO",
+   "pnl": 0.09999999999999998,
+   "category": "Politics"
+  },
+  {
+   "date": "Dec 12, 2026",
+   "question": "Government shutdown on Dec 12, 2026? | Yes",
+   "side": "NO",
+   "cost": 0.87,
+   "result": "NO",
+   "pnl": 0.13,
+   "category": "Politics"
+  },
+  {
+   "date": "Dec 6, 2026",
+   "question": "Will Mamdani sign an executive order this week? (11/29 - 12/5) | Above 0",
+   "side": "NO",
+   "cost": 0.95,
+   "result": "NO",
+   "pnl": 0.050000000000000044,
+   "category": "Politics"
+  },
+  {
+   "date": "Dec 4, 2026",
+   "question": "Will Trump's approval rating increase this week? (11/27-12/4) | Above 36.3%",
+   "side": "NO",
+   "cost": 0.85,
+   "result": "NO",
+   "pnl": 0.15000000000000002,
+   "category": "Politics"
+  },
+  {
+   "date": "Dec 2, 2026",
+   "question": "Will BRICS invite a new member to join them before 2027?",
+   "side": "NO",
+   "cost": 0.966,
+   "result": "NO",
+   "pnl": 0.03400000000000003,
+   "category": "Politics"
+  },
+  {
+   "date": "Dec 1, 2026",
+   "question": "Will Trump release more Epstein files in Nov 2026? | Before Dec 1, 2026",
+   "side": "NO",
+   "cost": 0.97,
+   "result": "NO",
+   "pnl": 0.030000000000000027,
+   "category": "Politics"
+  },
+  {
+   "date": "Dec 1, 2026",
+   "question": "Will Trump order more tariffs in Nov 2026? | Yes",
+   "side": "NO",
+   "cost": 0.85,
+   "result": "NO",
+   "pnl": 0.15000000000000002,
+   "category": "Politics"
+  },
+  {
+   "date": "Nov 27, 2026",
+   "question": "Will Trump's approval rating increase this week? (11/20-11/27) | Above 37.0%",
+   "side": "NO",
+   "cost": 0.87,
+   "result": "NO",
+   "pnl": 0.13,
+   "category": "Politics"
+  },
+  {
+   "date": "Nov 24, 2026",
+   "question": "Will courts let the 75-country visa suspension resume? | Yes",
+   "side": "NO",
+   "cost": 0.95,
+   "result": "NO",
+   "pnl": 0.050000000000000044,
+   "category": "Politics"
+  },
+  {
+   "date": "Nov 18, 2026",
+   "question": "Will League City vote to keep its Flock cameras? | Yes",
+   "side": "NO",
+   "cost": 0.95,
+   "result": "NO",
+   "pnl": 0.050000000000000044,
+   "category": "Politics"
+  },
+  {
+   "date": "Nov 15, 2026",
+   "question": "Will Donald Trump attend UFC 334? | Yes",
+   "side": "NO",
+   "cost": 0.95,
+   "result": "NO",
+   "pnl": 0.050000000000000044,
+   "category": "Politics"
+  }
+ ]
+}
