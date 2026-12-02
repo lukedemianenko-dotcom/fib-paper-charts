@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#111214">
+<title>Buy the Night Strategy</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<style>
+  :root {
+    --bg: #111214; --panel: #17181b; --panel2: #1c1d21; --line: #26282d; --ink: #e9e8e4; --ink2: #a3a29c; --muted: #6f6e69;
+    --up: #26a65b; --down: #e0473f; --entry: #3987e5; --gold: #d9a521;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--ink);
+    font: 15px/1.55 -apple-system, "Segoe UI", Inter, system-ui, sans-serif; }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 18px 20px 60px; }
+  /* strategy switch: same size and spot as on the Fib page (top left, 16px in, 248px wide) */
+  .top { padding: 14px 16px 0; }
+  .switch { width: 640px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px; background: var(--panel); border: 1px solid var(--line);
+    border-radius: 8px; padding: 3px; font-size: 14px; line-height: 1.4; }
+  .switch a { text-align: center; padding: 6px 8px; border-radius: 6px; color: var(--ink2); text-decoration: none;
+    font-size: 12.5px; font-weight: 600; white-space: nowrap; }
+  .switch a:hover { color: var(--ink); }
+  .switch a.on { color: var(--ink); background: color-mix(in srgb, var(--entry) 22%, var(--bg));
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--entry) 60%, transparent); }
+  h1 { font-size: 26px; margin: 0 0 4px; letter-spacing: -.01em; }
+  .sub { color: var(--ink2); font-size: 13px; margin: 0; }
+  h2 { font-size: 13px; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; margin: 40px 0 12px; font-weight: 600; }
+  /* results */
+  .tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 22px; }
+  .tile { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+  .tile .k { color: var(--ink2); font-size: 12px; }
+  .tile .v { font-size: 24px; font-weight: 650; margin-top: 4px; font-variant-numeric: tabular-nums; }
+  .tile .d { font-size: 13px; margin-top: 2px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .up { color: var(--up) !important; } .down { color: var(--down) !important; }
+  .tablebox { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; min-width: 600px; font-variant-numeric: tabular-nums; }
+  th, td { text-align: left; padding: 12px 16px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  th { font-size: 12px; color: var(--ink2); font-weight: 600; background: var(--panel2); }
+  tr:last-child td { border-bottom: 0; }
+  td.day { font-weight: 600; }
+  td .when { color: var(--muted); }
+  .pill { display: inline-flex; gap: 8px; align-items: baseline; padding: 3px 10px; border-radius: 999px; font-size: 13px;
+    border: 1px solid var(--line); color: var(--ink2); }
+  .pill b { color: var(--ink); font-weight: 600; }
+  .pill.win { color: var(--up); border-color: color-mix(in srgb, var(--up) 45%, transparent); background: color-mix(in srgb, var(--up) 10%, transparent); }
+  .pill.loss { color: var(--down); border-color: color-mix(in srgb, var(--down) 45%, transparent); background: color-mix(in srgb, var(--down) 10%, transparent); }
+  .pill.open { color: var(--entry); border-color: color-mix(in srgb, var(--entry) 45%, transparent); background: color-mix(in srgb, var(--entry) 10%, transparent); }
+  .empty { color: var(--muted); padding: 30px; text-align: center; }
+  .alert { margin-top: 22px; border: 1px solid color-mix(in srgb, var(--down) 60%, transparent); border-left-width: 4px;
+    background: color-mix(in srgb, var(--down) 12%, var(--bg)); border-radius: 10px; padding: 14px 16px; font-size: 14px; }
+  .alert b { color: var(--down); }
+  .alert ul { margin: 8px 0 0; padding-left: 20px; color: var(--ink2); font-variant-numeric: tabular-nums; }
+  /* summary */
+  .summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; }
+  .card h3 { margin: 0 0 6px; font-size: 15px; }
+  .card p { margin: 0; color: var(--ink2); font-size: 14px; }
+  .facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; background: var(--line);
+    border: 1px solid var(--line); border-radius: 10px; overflow: hidden; margin-top: 12px; }
+  .fact { background: var(--panel); padding: 12px 16px; }
+  .fact .v { font-size: 19px; font-weight: 650; font-variant-numeric: tabular-nums; }
+  .fact .k { color: var(--ink2); font-size: 12px; }
+  .note { color: var(--muted); font-size: 12px; margin-top: 10px; }
+  /* math: The Demianenko Simplification */
+  .intro { color: var(--ink2); font-size: 14px; margin: -4px 0 16px; max-width: 760px; }
+  .key { display: flex; gap: 18px; flex-wrap: wrap; font-size: 12px; color: var(--ink2); margin-bottom: 14px; }
+  .key span::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+  .key .k1::before { background: var(--ink); } .key .k2::before { background: var(--gold); } .key .k3::before { background: var(--entry); }
+  .eqcard { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; margin-bottom: 12px; }
+  .eqhead { padding: 12px 18px 0; display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+  .eqhead .n { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+  .eqhead h3 { margin: 0; font-size: 15px; }
+  .eqhead .tip { color: var(--muted); font-size: 12px; }
+  .eqscroll { overflow-x: auto; padding: 10px 18px 16px; }
+  .eq { display: grid; grid-auto-columns: max-content; column-gap: 14px; row-gap: 8px; align-items: start; }
+  .eq .s { font-size: 19px; color: var(--ink); align-self: center; padding: 6px 0 2px; }
+  .eq .r, .eq .p { font-size: 13px; line-height: 1.35; max-width: 220px; white-space: normal; }
+  .eq .r { color: var(--gold); }
+  .eq .p { color: var(--entry); font-weight: 500; }
+  .eq .op { text-align: center; color: var(--muted); max-width: none; }
+  .eq .s.op { color: var(--ink2); }
+  .eq .bracket { border-left: 2px solid var(--line); border-right: 2px solid var(--line); border-radius: 8px; padding: 2px 8px; }
+  footer { color: var(--muted); font-size: 12px; margin-top: 40px; border-top: 1px solid var(--line); padding-top: 14px; }
+  @media (max-width: 760px) {
+    .wrap { padding: 16px 16px 48px; }
+    .switch { width: auto; }
+    .switch a { padding: 6px 4px; font-size: 12px; }
+    h1 { font-size: 22px; }
+    .tiles, .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .summary { grid-template-columns: minmax(0, 1fr); }
+    .tile .v { font-size: 20px; }
+    th, td { padding: 10px 12px; }
+  }
+</style>
+</head>
+<body>
+<div class="top"><nav class="switch" aria-label="Strategy"><a href="./">Fib Pullback</a><a class="on" href="#" aria-current="page">Buy the Night</a><a href="kalshi.html">Kalshi Longshots</a><a href="btc.html">BTC Thesis</a><a href="leadlag.html">Lead Lag</a></nav></div>
+<div class="wrap">
+  <h1 id="title">Buy the Night Strategy</h1>
+  <p class="sub" id="subtitle">Loading the latest paper-trading results…</p>
+
+  <div class="tiles" id="tiles"></div>
+
+  <div class="alert" id="alert" role="alert" hidden></div>
+
+  <h2>Every night</h2>
+  <div class="tablebox"><table><thead id="thead"></thead><tbody id="tbody"></tbody></table></div>
+
+  <h2>Test: selling at 4 a.m. instead of the open</h2>
+  <p class="intro">From December 6, 2026 US stocks trade 23 hours a day. Research found that selling around 4 a.m. ET might beat the 9:30 open by a little, so each night held is also priced at its first trade after 4 a.m. This is a record only: the accounts above still sell at the official open.</p>
+  <div class="tablebox"><table><thead><tr><th>Sold the morning of</th><th>Stock</th><th>Bought at close</th><th>~4 a.m. price</th><th>Official open</th><th>Close to 4 a.m.</th><th>Close to open</th><th>4 a.m. instead of open</th></tr></thead><tbody id="sbody"><tr><td colspan="8" class="empty">No nights yet</td></tr></tbody></table></div>
+  <p class="note" id="ssum"></p>
+  <p class="note" id="checknote"></p>
+
+  <h2>The strategy</h2>
+  <div class="summary">
+    <div class="card"><h3>What it does</h3><p>Every trading day, rank the 50 most-traded S&amp;P 500 stocks on two things: how much each jumped overnight into this morning, and how good its overnight moves have been over the past year. Buy the top-ranked stock at the close and sell it at the next morning's open. One stock, one night, every night.</p></div>
+    <div class="card"><h3>When it sits out</h3><p>It only trades if the S&amp;P 500 (SPX) closed above its 50-day or its 200-day average the day before. If the index is below both, the account stays in cash that night, which keeps it out of most long downtrends.</p></div>
+    <div class="card"><h3>Why it can work</h3><p>Over the long run, a large share of US stock gains has come overnight, between the close and the next open. Stocks that have been strong overnight tend to keep being strong overnight, and a big morning gap adds to that.</p></div>
+  </div>
+  <div class="facts">
+    <div class="fact"><div class="v">55% a year</div><div class="k">Backtest return, 2000 – Nov 2026</div></div>
+    <div class="fact"><div class="v">−29%</div><div class="k">Worst drop from a high</div></div>
+    <div class="fact"><div class="v">57.5%</div><div class="k">Winning nights (5,419 traded)</div></div>
+    <div class="fact"><div class="v">p ≈ 10⁻⁷</div><div class="k">After correcting for ~2,800 versions tried</div></div>
+  </div>
+  <p class="note">Backtest after 0.02% costs per round trip; it used SPY for the market check (SPX agrees on 99.4% of days). Live results are likely to be lower than the backtest.</p>
+
+  <h2>The math · The Demianenko Simplification</h2>
+  <p class="intro">Each formula is written three ways, lined up term by term: the math, the math read out loud, and what it means in plain words.</p>
+  <div class="key"><span class="k1">The math</span><span class="k2">Read out loud</span><span class="k3">In plain words</span></div>
+  <div id="math"></div>
+
+  <footer>Paper trading only: no real orders are placed. Trades are priced at the official opening and closing auction prices (from Alpaca, with Yahoo Finance as a backup); the stock rankings use Yahoo Finance. Not financial advice.</footer>
+</div>
+
+<script>
+// ---------- results (same cells as the Google Sheet)
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+function tone(s) {
+  const m = String(s).match(/([+-]?)(\d[\d.,]*)%\s*$/);
+  if (!m || parseFloat(m[2].replace(/,/g, "")) === 0) return "";
+  return m[1] === "-" ? "down" : "up";
+}
+function result(s) {
+  if (s === "Cash") return `<span class="pill">Cash</span>`;
+  const m = s.match(/^(\S+)\s+([+-]\d[\d.,]*%)$/);
+  if (m) return `<span class="pill ${m[2][0] === "-" ? "loss" : "win"}"><b>${esc(m[1])}</b>${esc(m[2])}</span>`;
+  const e = s.match(/^(\S+)\s+([+-]\d[\d.,]*%)\s+(.*)$/);
+  if (e) return `<span class="pill ${e[2][0] === "-" ? "loss" : "win"}"><b>${esc(e[1])}</b>${esc(e[2])} <span style="opacity:.7">${esc(e[3])}</span></span>`;
+  const o = s.match(/^(\S+)\s+·\s*(.*)$/);
+  if (o) return `<span class="pill open"><b>${esc(o[1])}</b>${esc(o[2])}</span>`;
+  return esc(s);
+}
+function extras({ shadow, shadow_summary, check }) {
+  if (shadow && shadow.length) {
+    const c = s => `<td class="${tone(s)}">${esc(s)}</td>`;
+    document.getElementById("sbody").innerHTML = shadow.map(r =>
+      `<tr><td class="day">${esc(r.date)}</td><td>${esc(r.ticker)}</td><td>${esc(r.buy)}</td><td>${esc(r.p4)}</td>` +
+      `<td>${esc(r.open)}</td>${c(r.r4)}${c(r.ro)}${c(r.gain)}</tr>`).join("");
+  }
+  if (shadow_summary) document.getElementById("ssum").textContent = shadow_summary;
+  if (!check) return;
+  if (check.errors && check.errors.length) {
+    const a = document.getElementById("alert");
+    a.innerHTML = `<b>Error: opening-price check failed.</b> Yahoo's daily opening prices no longer look like the official ` +
+      `9:30 a.m. opens (they may now come from the overnight session). Results and picks on these days may use wrong prices ` +
+      `until this is fixed:<ul>${check.errors.map(e => `<li>${esc(e)}</li>`).join("")}</ul>`;
+    a.hidden = false;
+  }
+  const st = check.status === "ok" ? `passed (opens matched the 9:30 trades within a median ${check.median} across ${check.stocks} stocks` +
+      (check.official ? `, and the official exchange opens within a median ${check.official})` : ")")
+    : check.status === "ERROR" ? "FAILED, see the error above" : "could not run (not enough data)";
+  document.getElementById("checknote").textContent = `Opening-price check, ${check.last}: ${st}.`;
+}
+fetch("night_data.json", { cache: "no-store" }).then(r => r.json()).then(data => {
+  const { grid } = data;
+  extras(data);
+  document.getElementById("title").textContent = grid[0][0];
+  document.getElementById("subtitle").textContent = grid[1][0];
+  document.getElementById("tiles").innerHTML = [0, 1, 2, 3].map(i =>
+    `<div class="tile"><div class="k">${esc(grid[3][i])}</div><div class="v">${esc(grid[4][i])}</div>` +
+    `<div class="d ${i < 3 ? tone(grid[5][i]) : ""}">${esc(grid[5][i])}</div></div>`).join("");
+  document.getElementById("thead").innerHTML = "<tr>" + grid[7].map(h => `<th>${esc(h)}</th>`).join("") + "</tr>";
+  const rows = grid.slice(8);
+  document.getElementById("tbody").innerHTML = rows.length ? rows.map(r => {
+    const chk = String(r[1]).match(/^(.*?)\s*(\(.*\))?$/);
+    return `<tr><td class="day">${esc(r[0])}</td><td>${esc(chk[1])} <span class="when">${esc(chk[2] || "")}</span></td>` +
+      `<td>${esc(r[2])}</td><td>${esc(r[3])}</td><td>${result(r[4])}</td></tr>`;
+  }).join("") : `<tr><td colspan="5" class="empty">No nights yet</td></tr>`;
+}).catch(() => { document.getElementById("subtitle").textContent = "Couldn't load the latest results."; });
+
+// ---------- math: [tex, read out loud, plain words]; op = operator column
+const F = [
+  { t: "Overnight gap", tip: "measured for each of the 50 stocks every morning", c: [
+    ["g_t", "gap at time t", "How much the stock jumped overnight"],
+    ["=", "equals", "is", 1],
+    ["\\dfrac{O_t + D_t}{C_{t-1}}", "open plus dividend at time t, over the close at time t − 1", "This morning's opening price (plus any dividend) compared with last night's close"],
+    ["-\\,1", "minus one", "turned into a percent change", 1]] },
+  { t: "One-year overnight record", tip: "needs at least 126 nights of history", c: [
+    ["R_t", "record at time t", "How good the stock has been overnight over the past year"],
+    ["=", "equals", "is", 1],
+    ["\\prod_{k=0}^{251}\\left(1 + g_{t-k}\\right)", "the product of one plus each gap, over the last 252 nights", "Every overnight move from the past year, compounded together"],
+    ["-\\,1", "minus one", "turned into a percent", 1]] },
+  { t: "Score", tip: "pct = percentile rank among the 50 stocks", c: [
+    ["S_i", "score of stock i", "How strong tonight's candidate looks"],
+    ["=", "equals", "is", 1],
+    ["\\tfrac{1}{2}\\,\\mathrm{pct}(g_i)", "one half times the percentile rank of its gap", "Half: how big today's jump was compared with the other 49 stocks"],
+    ["+", "plus", "plus", 1],
+    ["\\tfrac{1}{2}\\,\\mathrm{pct}(R_i)", "one half times the percentile rank of its record", "Half: how good its overnight year has been compared with the other 49"]] },
+  { t: "The pick", c: [
+    ["i^{*}", "i star", "Tonight's stock"],
+    ["=", "equals", "is", 1],
+    ["\\arg\\max_i\\, S_i", "the i that gives the largest score", "The stock with the best score"]] },
+  { t: "Market check", tip: "checked on yesterday's close", c: [
+    ["\\text{trade}_t", "trade at time t", "Buy tonight"],
+    ["\\iff", "if and only if", "only when", 1],
+    ["\\mathrm{SPX}_{t-1} > \\mathrm{SMA}_{50}", "the SPX close at time t − 1 is greater than its 50-day simple moving average", "The S&P 500 closed above its 50-day trend line yesterday"],
+    ["\\text{or}", "or", "or", 1],
+    ["\\mathrm{SPX}_{t-1} > \\mathrm{SMA}_{200}", "the SPX close at time t − 1 is greater than its 200-day simple moving average", "it closed above its 200-day trend line"]] },
+  { t: "One night's return", c: [
+    ["r_t", "return at time t", "What one night made"],
+    ["=", "equals", "is", 1],
+    ["\\dfrac{O_{t+1} + D_{t+1}}{C_t}", "the next open plus dividend, over the close at time t", "What it sold for at the morning open, compared with what we paid at the close"],
+    ["-\\,1", "minus one", "as a percent", 1],
+    ["-\\,0.0002", "minus two basis points", "minus trading costs (0.02%)", 1]] },
+  { t: "The account", tip: "All in: f = 1 every night", c: [
+    ["W_{t+1}", "wealth at time t + 1", "The account tomorrow morning"],
+    ["=", "equals", "is", 1],
+    ["W_t", "wealth at time t", "The account tonight"],
+    ["\\times", "times", "grown by", 1],
+    ["\\left(1 + f_t\\, r_t\\right)", "one plus the fraction bet times the return", "the share we bet times what the night made"]] },
+  { t: "Floor at 80%", tip: "H = the account's highest value so far", c: [
+    ["f_t", "fraction bet at time t", "How much of the account to bet tonight"],
+    ["=", "equals", "is", 1],
+    ["\\min\\!\\Big(1,\\ \\max\\!\\Big(0.2,\\ 5 \\cdot \\dfrac{W_t - 0.8\\,H_t}{W_t}\\Big)\\Big)", "the smaller of one and the larger of 0.2 and five times wealth minus 0.8 times the high, over wealth", "Five times the cushion above 80% of the account's best value, never less than 20% and never more than 100%"]] },
+  { t: "Win rate", c: [
+    ["\\text{Win rate}", "win rate", "How often a trade makes money"],
+    ["=", "equals", "is", 1],
+    ["\\dfrac{\\#\\{\\,r_t > 0\\,\\}}{\\#\\{\\text{nights traded}\\}}", "the number of nights with a positive return, over the number of nights traded", "Winning nights divided by the nights we actually traded (cash nights don't count)"]] },
+];
+function drawMath() {
+  const el = document.getElementById("math");
+  el.innerHTML = F.map((f, k) => {
+    const cells = f.c.map((c, j) => {
+      const op = c[3] ? " op" : "", col = `grid-column:${j + 1}`;
+      return `<div class="s${op}" style="${col};grid-row:1" data-tex="${esc(c[0])}"></div>` +
+        `<div class="r${op}" style="${col};grid-row:2">${op ? esc(c[1]) : "(" + esc(c[1]) + ")"}</div>` +
+        `<div class="p${op}" style="${col};grid-row:3">${op ? esc(c[2]) : "(" + esc(c[2]) + ")"}</div>`;
+    }).join("");
+    return `<div class="eqcard"><div class="eqhead"><span class="n">${k + 1}</span><h3>${esc(f.t)}</h3>` +
+      (f.tip ? `<span class="tip">${esc(f.tip)}</span>` : "") + `</div><div class="eqscroll"><div class="eq">${cells}</div></div></div>`;
+  }).join("");
+  el.querySelectorAll("[data-tex]").forEach(n => {
+    const tex = n.getAttribute("data-tex");
+    if (window.katex) katex.render(tex, n, { throwOnError: false, displayMode: false });
+    else n.textContent = tex;
+  });
+}
+window.addEventListener("DOMContentLoaded", drawMath);
+</script>
+</body>
+</html>
